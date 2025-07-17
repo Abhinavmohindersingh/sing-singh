@@ -7,17 +7,22 @@
         "@radix-ui/react-navigation-menu": "^1.2.13",
         "@radix-ui/react-separator": "^1.1.7",
         "@radix-ui/react-tooltip": "^1.2.7",
+        "@react-three/drei": "^9.122.0",
+        "@react-three/fiber": "^8.18.0",
         "axios": "^1.8.4",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "cra-template": "1.2.0",
         "framer-motion": "^12.23.6",
+        "gsap": "^3.13.0",
+        "lenis": "^1.3.6",
         "lucide-react": "^0.525.0",
         "react": "^18.3.1",
         "react-dom": "^18.3.1",
         "react-router-dom": "^7.5.1",
         "react-scripts": "5.0.1",
-        "tailwind-merge": "^3.3.1"
+        "tailwind-merge": "^3.3.1",
+        "three": "^0.178.0"
     },
     "scripts": {
         "start": "react-scripts start",

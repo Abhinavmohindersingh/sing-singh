@@ -1,101 +1,742 @@
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect, useRef, Suspense } from "react";
+import { motion, AnimatePresence, useScroll, useTransform, useSpring } from "framer-motion";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { OrbitControls, Sphere, Points, PointMaterial } from "@react-three/drei";
+import * as THREE from "three";
+import { ReactLenis, useLenis } from 'lenis/react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import 'lenis/dist/lenis.css';
 import { 
-  Calendar, 
-  Mail, 
-  Search, 
-  MessageSquare, 
-  FileText, 
-  Settings,
   ChevronRight,
-  Play,
-  Share,
-  X,
-  Check,
-  Globe,
-  Zap,
-  Users,
-  Brain,
-  Workflow,
-  Target,
-  TrendingUp,
-  Clock,
-  Shield,
   Sparkles,
-  Home,
-  PencilIcon,
   Monitor,
   MousePointer,
   Keyboard,
   Eye,
-  Cpu,
-  Network,
   Bot,
   Layers,
-  Activity
+  Activity,
+  Users,
+  Brain,
+  Zap,
+  Target,
+  TrendingUp,
+  Shield,
+  Settings,
+  PencilIcon,
+  FileText,
+  Menu,
+  X,
+  ArrowRight,
+  Check,
+  Star,
+  Globe,
+  Cpu,
+  Network,
+  Play,
+  Download,
+  ChevronDown,
+  Send,
+  Command
 } from "lucide-react";
-import * as Tooltip from '@radix-ui/react-tooltip';
-import * as Separator from '@radix-ui/react-separator';
 
-// Animation variants
-const fadeInUp = {
-  initial: { opacity: 0, y: 60 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.8, ease: "easeOut" }
-};
+// Register GSAP plugins
+gsap.registerPlugin(ScrollTrigger);
 
-const staggerChildren = {
-  animate: {
-    transition: {
-      staggerChildren: 0.1
-    }
-  }
-};
-
-const scaleOnHover = {
-  hover: { scale: 1.05, transition: { duration: 0.2 } }
-};
-
-// Blur Text Component
-const BlurText = ({ text, delay = 150, animateBy = "words", direction = "top", onAnimationComplete, className = "" }) => {
+// Enhanced MagicUI Pointer Component
+const Pointer = ({ children, className = "", variant = "default", ...props }) => {
+  const ref = useRef(null);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isVisible, setIsVisible] = useState(false);
-  
-  useEffect(() => {
-    const timer = setTimeout(() => setIsVisible(true), 100);
-    return () => clearTimeout(timer);
-  }, []);
+  const [isHovering, setIsHovering] = useState(false);
 
-  const words = text.split(" ");
-  
-  const variants = {
-    hidden: { 
-      opacity: 0, 
-      filter: "blur(10px)",
-      y: direction === "top" ? -20 : direction === "bottom" ? 20 : 0
-    },
-    visible: { 
-      opacity: 1, 
-      filter: "blur(0px)",
-      y: 0,
-      transition: { duration: 0.8, ease: "easeOut" }
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      setPosition({ x: e.clientX, y: e.clientY });
+    };
+
+    const handleMouseEnter = (e) => {
+      setIsVisible(true);
+      setIsHovering(true);
+    };
+
+    const handleMouseLeave = (e) => {
+      setIsVisible(false);
+      setIsHovering(false);
+    };
+
+    const element = ref.current;
+    if (element) {
+      element.addEventListener('mouseenter', handleMouseEnter);
+      element.addEventListener('mouseleave', handleMouseLeave);
+    }
+
+    // Only add global mouse move when hovering
+    if (isHovering) {
+      document.addEventListener('mousemove', handleMouseMove);
+    }
+
+    return () => {
+      if (element) {
+        element.removeEventListener('mouseenter', handleMouseEnter);
+        element.removeEventListener('mouseleave', handleMouseLeave);
+      }
+      document.removeEventListener('mousemove', handleMouseMove);
+    };
+  }, [isHovering]);
+
+  const getPointerStyle = () => {
+    switch (variant) {
+      case "button":
+        return {
+          bg: "bg-gradient-to-br from-purple-500 to-blue-500",
+          size: "w-10 h-10",
+          shadow: "shadow-lg shadow-purple-500/30",
+          pulse: true
+        };
+      case "link":
+        return {
+          bg: "bg-gradient-to-br from-blue-500 to-cyan-500",
+          size: "w-8 h-8",
+          shadow: "shadow-md shadow-blue-500/25",
+          pulse: false
+        };
+      default:
+        return {
+          bg: "bg-gradient-to-br from-purple-600 to-blue-600",
+          size: "w-8 h-8",
+          shadow: "shadow-lg shadow-purple-500/25",
+          pulse: false
+        };
     }
   };
 
+  const pointerStyle = getPointerStyle();
+
+  return (
+    <>
+      <div ref={ref} className={className} {...props}>
+        {children}
+      </div>
+      <AnimatePresence>
+        {isVisible && (
+          <motion.div
+            className="fixed z-[100] pointer-events-none"
+            style={{
+              left: position.x,
+              top: position.y,
+              transform: 'translate(-50%, -50%)'
+            }}
+            initial={{ scale: 0, opacity: 0, rotate: -10 }}
+            animate={{ 
+              scale: 1, 
+              opacity: 1, 
+              rotate: 0,
+              ...(pointerStyle.pulse && {
+                scale: [1, 1.1, 1],
+                transition: { duration: 2, repeat: Infinity }
+              })
+            }}
+            exit={{ scale: 0, opacity: 0, rotate: 10 }}
+            transition={{ 
+              type: "spring", 
+              stiffness: 400, 
+              damping: 25,
+              duration: 0.3 
+            }}
+          >
+            <div className={`${pointerStyle.size} ${pointerStyle.bg} ${pointerStyle.shadow} rounded-full flex items-center justify-center relative overflow-hidden`}>
+              {/* Inner dot */}
+              <div className="w-2 h-2 bg-white rounded-full z-10" />
+              
+              {/* Animated ring */}
+              <motion.div
+                className="absolute inset-0 border-2 border-white/30 rounded-full"
+                animate={{
+                  scale: [1, 1.5, 1],
+                  opacity: [0.5, 0, 0.5],
+                }}
+                transition={{
+                  duration: 2,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+              />
+              
+              {/* Shimmer effect */}
+              <motion.div
+                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent rounded-full"
+                animate={{
+                  x: ['-100%', '100%']
+                }}
+                transition={{
+                  duration: 1.5,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+};
+
+// Enhanced Lenis Provider Component
+const LenisProvider = ({ children }) => {
+  const lenisRef = useRef();
+
+  useEffect(() => {
+    function update(time) {
+      lenisRef.current?.lenis?.raf(time * 1000);
+    }
+
+    gsap.ticker.add(update);
+    gsap.ticker.lagSmoothing(0);
+
+    return () => {
+      gsap.ticker.remove(update);
+    };
+  }, []);
+
+  // Lenis scroll event handler
+  const lenis = useLenis(({ scroll, limit, velocity, direction, progress }) => {
+    // Update ScrollTrigger
+    ScrollTrigger.update();
+  });
+
+  return (
+    <ReactLenis 
+      ref={lenisRef}
+      root 
+      options={{ 
+        lerp: 0.1,
+        duration: 1.2,
+        orientation: 'vertical',
+        gestureOrientation: 'vertical',
+        smoothWheel: true,
+        wheelMultiplier: 1,
+        touchMultiplier: 2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        autoRaf: false
+      }}
+    >
+      {children}
+    </ReactLenis>
+  );
+};
+
+// Scroll Progress Indicator
+const ScrollProgress = () => {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001
+  });
+
+  return (
+    <motion.div
+      className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-500 via-blue-500 to-pink-500 z-50 origin-left"
+      style={{ scaleX }}
+    />
+  );
+};
+
+// Interactive Particle Sphere Component
+const ParticleField = ({ mouse }) => {
+  const mesh = useRef();
+  const [particles, setParticles] = useState(null);
+  const originalPositions = useRef(null);
+  const mouseInfluence = useRef({ x: 0, y: 0, strength: 0 });
+
+  useEffect(() => {
+    const particleCount = 1800; // Reduced from 2500
+    const positions = new Float32Array(particleCount * 3);
+    const originalPos = new Float32Array(particleCount * 3);
+    const colors = new Float32Array(particleCount * 3);
+    const sizes = new Float32Array(particleCount);
+
+    // Create perfect sphere distribution using fibonacci spiral
+    const radius = 2.2; // Reduced from 3
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5)); // Golden angle in radians
+
+    for (let i = 0; i < particleCount; i++) {
+      // Fibonacci sphere distribution for even particle placement
+      const y = 1 - (i / (particleCount - 1)) * 2; // y goes from 1 to -1
+      const radiusAtY = Math.sqrt(1 - y * y);
+      const theta = goldenAngle * i;
+
+      const x = Math.cos(theta) * radiusAtY * radius;
+      const z = Math.sin(theta) * radiusAtY * radius;
+      const yPos = y * radius;
+
+      // Store both current and original positions
+      positions[i * 3] = x;
+      positions[i * 3 + 1] = yPos;
+      positions[i * 3 + 2] = z;
+
+      originalPos[i * 3] = x;
+      originalPos[i * 3 + 1] = yPos;
+      originalPos[i * 3 + 2] = z;
+
+      // Enhanced color gradient (deep purple to bright blue to pink)
+      const normalizedY = (y + 1) / 2; // Normalize y to 0-1
+      const hue = 0.7 - normalizedY * 0.4; // Purple to blue to pink
+      const saturation = 0.8 + normalizedY * 0.2;
+      const lightness = 0.5 + normalizedY * 0.3;
+      
+      const color = new THREE.Color().setHSL(hue, saturation, lightness);
+      colors[i * 3] = color.r;
+      colors[i * 3 + 1] = color.g;
+      colors[i * 3 + 2] = color.b;
+
+      // Vary particle sizes for depth effect
+      sizes[i] = 0.8 + Math.random() * 0.4; // Size between 0.8 and 1.2
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+    originalPositions.current = originalPos;
+    setParticles(geometry);
+  }, []);
+
+  useFrame((state) => {
+    if (mesh.current && particles && originalPositions.current) {
+      // Enhanced mouse influence interpolation
+      const targetMouseX = mouse.x * 4;
+      const targetMouseY = mouse.y * 4;
+      const mouseActivity = Math.abs(mouse.x) + Math.abs(mouse.y);
+      
+      mouseInfluence.current.x += (targetMouseX - mouseInfluence.current.x) * 0.15;
+      mouseInfluence.current.y += (targetMouseY - mouseInfluence.current.y) * 0.15;
+      mouseInfluence.current.strength += (mouseActivity > 0.05 ? 1 : 0 - mouseInfluence.current.strength) * 0.08;
+
+      // Enhanced sphere rotation
+      mesh.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.15) * 0.2;
+      mesh.current.rotation.y += 0.008;
+      mesh.current.rotation.z = Math.cos(state.clock.elapsedTime * 0.1) * 0.1;
+
+      const positions = particles.attributes.position.array;
+      const colors = particles.attributes.color.array;
+      const sizes = particles.attributes.size.array;
+      const originalPos = originalPositions.current;
+
+      for (let i = 0; i < positions.length; i += 3) {
+        const originalX = originalPos[i];
+        const originalY = originalPos[i + 1];
+        const originalZ = originalPos[i + 2];
+
+        // Calculate distance from mouse influence point
+        const mouseDistance = Math.sqrt(
+          Math.pow(originalX - mouseInfluence.current.x, 2) + 
+          Math.pow(originalY - mouseInfluence.current.y, 2) + 
+          Math.pow(originalZ, 2)
+        );
+
+        // Enhanced mouse interaction with stronger effect
+        const maxInfluenceDistance = 4;
+        const influence = Math.max(0, 1 - mouseDistance / maxInfluenceDistance) * mouseInfluence.current.strength;
+        
+        // Stronger deformation effect
+        const pushStrength = influence * 2.5;
+        const directionX = originalX - mouseInfluence.current.x;
+        const directionY = originalY - mouseInfluence.current.y;
+        const directionZ = originalZ;
+        const directionLength = Math.sqrt(directionX * directionX + directionY * directionY + directionZ * directionZ);
+        
+        let deformX = 0, deformY = 0, deformZ = 0;
+        if (directionLength > 0) {
+          deformX = (directionX / directionLength) * pushStrength;
+          deformY = (directionY / directionLength) * pushStrength;
+          deformZ = (directionZ / directionLength) * pushStrength * 0.7;
+        }
+
+        // Enhanced floating animation
+        const timeOffset = i * 0.01;
+        const floatX = Math.sin(state.clock.elapsedTime * 0.3 + timeOffset) * 0.04;
+        const floatY = Math.cos(state.clock.elapsedTime * 0.2 + timeOffset) * 0.04;
+        const floatZ = Math.sin(state.clock.elapsedTime * 0.25 + timeOffset * 1.5) * 0.04;
+
+        // Improved spring back to original position
+        const springStrength = 0.12;
+        const targetX = originalX + deformX + floatX;
+        const targetY = originalY + deformY + floatY;
+        const targetZ = originalZ + deformZ + floatZ;
+
+        positions[i] += (targetX - positions[i]) * springStrength;
+        positions[i + 1] += (targetY - positions[i + 1]) * springStrength;
+        positions[i + 2] += (targetZ - positions[i + 2]) * springStrength;
+
+        // Enhanced color animation with more vibrant interactions
+        const normalizedY = (originalY + 3) / 6;
+        let baseHue;
+        if (normalizedY < 0.3) {
+          baseHue = 0.8; // Purple
+        } else if (normalizedY < 0.7) {
+          baseHue = 0.6; // Blue
+        } else {
+          baseHue = 0.9; // Pink
+        }
+        
+        const interactionHue = baseHue + influence * 0.3 + Math.sin(state.clock.elapsedTime + timeOffset) * 0.1;
+        const color = new THREE.Color().setHSL(
+          interactionHue, 
+          0.8 + influence * 0.2, 
+          0.5 + influence * 0.4 + Math.sin(state.clock.elapsedTime * 0.5 + timeOffset) * 0.1
+        );
+        colors[i] = color.r;
+        colors[i + 1] = color.g;
+        colors[i + 2] = color.b;
+
+        // Enhanced size animation
+        const baseSize = 0.2 + Math.sin(state.clock.elapsedTime * 0.4 + timeOffset) * 0.15;
+        const interactionSize = influence * 0.8;
+        sizes[i / 3] = baseSize + interactionSize;
+      }
+
+      particles.attributes.position.needsUpdate = true;
+      particles.attributes.color.needsUpdate = true;
+      particles.attributes.size.needsUpdate = true;
+    }
+  });
+
+  if (!particles) return null;
+
+  return (
+    <points ref={mesh}>
+      <bufferGeometry attach="geometry" {...particles} />
+      <pointsMaterial
+        attach="material"
+        vertexColors
+        size={0.04}
+        sizeAttenuation={true}
+        transparent={true}
+        opacity={0.95}
+        blending={THREE.AdditiveBlending}
+        alphaTest={0.001}
+        depthWrite={false}
+      />
+    </points>
+  );
+};
+
+// Enhanced Interactive Sphere Component
+const InteractiveSphere = () => {
+  const [mouse, setMouse] = useState({ x: 0, y: 0 });
+  const containerRef = useRef();
+  const isInteracting = useRef(false);
+
+  useEffect(() => {
+    const handleMouseMove = (event) => {
+      if (containerRef.current) {
+        const rect = containerRef.current.getBoundingClientRect();
+        const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        const y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+        
+        setMouse({ x, y });
+        isInteracting.current = true;
+      }
+    };
+
+    const handleTouchMove = (event) => {
+      if (containerRef.current && event.touches[0]) {
+        event.preventDefault();
+        const rect = containerRef.current.getBoundingClientRect();
+        const touch = event.touches[0];
+        const x = ((touch.clientX - rect.left) / rect.width) * 2 - 1;
+        const y = -((touch.clientY - rect.top) / rect.height) * 2 + 1;
+        
+        setMouse({ x, y });
+        isInteracting.current = true;
+      }
+    };
+
+    const handleMouseEnter = () => {
+      isInteracting.current = true;
+    };
+
+    const handleMouseLeave = () => {
+      setMouse({ x: 0, y: 0 });
+      isInteracting.current = false;
+    };
+
+    const handleTouchEnd = () => {
+      setMouse({ x: 0, y: 0 });
+      isInteracting.current = false;
+    };
+
+    const container = containerRef.current;
+    if (container) {
+      // Mouse events
+      container.addEventListener('mousemove', handleMouseMove, { passive: true });
+      container.addEventListener('mouseenter', handleMouseEnter, { passive: true });
+      container.addEventListener('mouseleave', handleMouseLeave, { passive: true });
+      
+      // Touch events
+      container.addEventListener('touchmove', handleTouchMove, { passive: false });
+      container.addEventListener('touchstart', handleMouseEnter, { passive: true });
+      container.addEventListener('touchend', handleTouchEnd, { passive: true });
+    }
+
+    return () => {
+      if (container) {
+        container.removeEventListener('mousemove', handleMouseMove);
+        container.removeEventListener('mouseenter', handleMouseEnter);
+        container.removeEventListener('mouseleave', handleMouseLeave);
+        container.removeEventListener('touchmove', handleTouchMove);
+        container.removeEventListener('touchstart', handleMouseEnter);
+        container.removeEventListener('touchend', handleTouchEnd);
+      }
+    };
+  }, []);
+
+  return (
+    <div 
+      ref={containerRef} 
+      className="w-full h-full cursor-none"
+      style={{ touchAction: 'none' }}
+    >
+      <Canvas
+        camera={{ position: [0, 0, 8], fov: 45 }}
+        style={{ background: 'transparent' }}
+        dpr={[1, 2]}
+        gl={{ 
+          antialias: true,
+          alpha: true,
+          powerPreference: "high-performance"
+        }}
+      >
+        <Suspense fallback={null}>
+          <ParticleField mouse={mouse} />
+          <ambientLight intensity={0.3} />
+          <pointLight position={[10, 10, 10]} intensity={0.5} />
+        </Suspense>
+      </Canvas>
+    </div>
+  );
+};
+
+// Magnetic Button Component
+const MagneticButton = ({ children, className = "", ...props }) => {
+  const ref = useRef(null);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      if (!ref.current) return;
+      
+      const rect = ref.current.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      
+      const deltaX = (e.clientX - centerX) * 0.15;
+      const deltaY = (e.clientY - centerY) * 0.15;
+      
+      setPosition({ x: deltaX, y: deltaY });
+    };
+
+    const handleMouseLeave = () => {
+      setPosition({ x: 0, y: 0 });
+    };
+
+    const element = ref.current;
+    if (element) {
+      element.addEventListener('mousemove', handleMouseMove);
+      element.addEventListener('mouseleave', handleMouseLeave);
+    }
+
+    return () => {
+      if (element) {
+        element.removeEventListener('mousemove', handleMouseMove);
+        element.removeEventListener('mouseleave', handleMouseLeave);
+      }
+    };
+  }, []);
+
+  return (
+    <motion.button
+      ref={ref}
+      className={className}
+      animate={{ x: position.x, y: position.y }}
+      transition={{ type: "spring", stiffness: 150, damping: 15 }}
+      {...props}
+    >
+      {children}
+    </motion.button>
+  );
+};
+
+// Enhanced Premium Navbar with Floating Design
+const PremiumNavbar = () => {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const headerRef = useRef(null);
+
+  // Use Lenis scroll event
+  useLenis(({ scroll }) => {
+    setIsScrolled(scroll > 100);
+  });
+
+  useEffect(() => {
+    // GSAP animation for header
+    gsap.fromTo(headerRef.current, 
+      { y: -100, opacity: 0 },
+      { y: 0, opacity: 1, duration: 1, ease: "power2.out" }
+    );
+  }, []);
+
+  return (
+    <>
+      {/* Premium Gradient Line */}
+      <div className="fixed top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-purple-500 to-transparent z-50"></div>
+      
+      <motion.header 
+        ref={headerRef}
+        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-700 ease-out ${
+          isScrolled 
+            ? "pt-4" 
+            : "pt-0"
+        }`}
+      >
+        <motion.nav 
+          className={`transition-all duration-700 ease-out ${
+            isScrolled 
+              ? "max-w-4xl mx-auto px-6 py-3 bg-black/80 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl shadow-purple-500/10" 
+              : "max-w-7xl mx-auto px-6 py-4 bg-black/90 backdrop-blur-lg"
+          }`}
+          animate={{
+            scale: isScrolled ? 0.95 : 1,
+          }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+        >
+          <div className="flex items-center justify-between">
+            {/* Logo */}
+            <Pointer variant="link">
+              <MagneticButton className="flex items-center space-x-3">
+                <div className="relative">
+                  <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-blue-600 rounded-lg flex items-center justify-center">
+                    <Sparkles className="w-4 h-4 text-white" />
+                  </div>
+                  <div className="absolute -inset-1 bg-gradient-to-br from-purple-600 to-blue-600 rounded-lg blur opacity-30"></div>
+                </div>
+                <span className="text-white font-semibold text-lg">Oven AI</span>
+              </MagneticButton>
+            </Pointer>
+
+            {/* Desktop Navigation */}
+            <div className="hidden md:flex items-center space-x-1">
+              {['Features', 'Pricing', 'Docs', 'Blog', 'Company'].map((item) => (
+                <Pointer key={item} variant="link">
+                  <motion.a
+                    href={`#${item.toLowerCase()}`}
+                    className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white rounded-lg hover:bg-white/10 transition-all duration-200 relative overflow-hidden group"
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    <span className="relative z-10">{item}</span>
+                    <div className="absolute inset-0 bg-gradient-to-r from-purple-600/20 to-blue-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  </motion.a>
+                </Pointer>
+              ))}
+            </div>
+
+            {/* CTA Buttons */}
+            <div className="hidden md:flex items-center space-x-3">
+              <MagneticButton className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white transition-colors relative group">
+                <span className="relative z-10">Sign in</span>
+                <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-lg"></div>
+              </MagneticButton>
+              <MagneticButton className="relative px-6 py-2 bg-gradient-to-r from-purple-600 to-blue-600 text-white text-sm font-medium rounded-lg overflow-hidden group">
+                <span className="relative z-10">
+                  <a href="https://app.useoven.com" target="_blank" rel="noopener noreferrer">
+                Try for free
+                  </a>
+                </span>
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              </MagneticButton>
+            </div>
+
+            {/* Mobile Menu Button */}
+            <MagneticButton
+              className="md:hidden text-white p-2 rounded-lg hover:bg-white/10 transition-colors"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            >
+              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </MagneticButton>
+          </div>
+        </motion.nav>
+
+        {/* Enhanced Mobile Menu */}
+        <AnimatePresence>
+          {isMobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0, y: -20 }}
+              animate={{ opacity: 1, height: "auto", y: 0 }}
+              exit={{ opacity: 0, height: 0, y: -20 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              className={`md:hidden mt-4 ${
+                isScrolled 
+                  ? "max-w-4xl mx-auto px-6" 
+                  : "max-w-7xl mx-auto px-6"
+              }`}
+            >
+              <div className="bg-black/90 backdrop-blur-xl border border-white/10 rounded-2xl p-6 shadow-2xl">
+                <div className="space-y-4">
+                  {['Features', 'Pricing', 'Docs', 'Blog', 'Company'].map((item, index) => (
+                    <motion.a
+                    key={item}
+                    href={`#${item.toLowerCase()}`}
+                      className="block px-4 py-3 text-gray-300 hover:text-white hover:bg-white/10 rounded-lg transition-all duration-200"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                  >
+                    {item}
+                    </motion.a>
+                ))}
+                  <div className="pt-4 space-y-3 border-t border-white/10">
+                    <button className="w-full px-4 py-3 text-gray-300 hover:text-white hover:bg-white/10 rounded-lg transition-all duration-200">
+                    Sign in
+                  </button>
+                    <button className="w-full px-4 py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-lg hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-300">
+                    Try for free
+                  </button>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.header>
+    </>
+  );
+};
+
+// Animated Text Component
+const AnimatedText = ({ text, className = "", delay = 0 }) => {
+  const words = text.split(" ");
+  
   return (
     <motion.div className={className}>
       {words.map((word, index) => (
         <motion.span
           key={index}
-          variants={variants}
-          initial="hidden"
-          animate={isVisible ? "visible" : "hidden"}
-          transition={{ 
-            delay: index * (delay / 1000),
-            duration: 0.8,
+          className="inline-block mr-2"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: 0.5,
+            delay: delay + index * 0.1,
             ease: "easeOut"
           }}
-          className="inline-block mr-2"
-          onAnimationComplete={index === words.length - 1 ? onAnimationComplete : undefined}
         >
           {word}
         </motion.span>
@@ -104,1086 +745,1001 @@ const BlurText = ({ text, delay = 150, animateBy = "words", direction = "top", o
   );
 };
 
-// Animated Text Input Component
-const AnimatedTextInput = () => {
-  const [currentPrompt, setCurrentPrompt] = useState(0);
-  const [displayText, setDisplayText] = useState("");
-  const [isTyping, setIsTyping] = useState(true);
-  const [inputValue, setInputValue] = useState("");
+// Enhanced Premium Hero Section with Interactive Sphere
+const PremiumHero = () => {
+  const heroRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"]
+  });
   
-  const prompts = [
-    "Use @sequential thinking tool to analyze market trends...",
-    "Use @playwright tool to automate website testing...",
-    "Use @data analysis tool to process customer feedback...",
-    "Use @content creation tool to generate blog posts...",
-    "Use @sales automation tool to qualify leads...",
-    "Use @customer support tool to resolve tickets..."
-  ];
+  const y = useTransform(scrollYProgress, [0, 1], [0, -100]);
+  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
   useEffect(() => {
-    if (!isTyping) return;
-
-    const currentText = prompts[currentPrompt];
-    const typingInterval = setInterval(() => {
-      setDisplayText(prev => {
-        if (prev.length < currentText.length) {
-          return currentText.slice(0, prev.length + 1);
-        } else {
-          clearInterval(typingInterval);
-          setTimeout(() => {
-            setDisplayText("");
-            setCurrentPrompt((prev) => (prev + 1) % prompts.length);
-          }, 2000);
-          return prev;
-        }
-      });
-    }, 50);
-
-    return () => clearInterval(typingInterval);
-  }, [currentPrompt, isTyping, prompts]);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (inputValue.trim()) {
-      window.open('https://app.useoven.com', '_blank');
-    }
-  };
+    // GSAP animations for floating elements
+    gsap.to(".floating-icon", {
+      y: "random(-20, 20)",
+      rotation: "random(-10, 10)",
+      duration: "random(3, 5)",
+      repeat: -1,
+      yoyo: true,
+      ease: "power2.inOut",
+      stagger: 0.3
+    });
+  }, []);
 
   return (
-    <motion.div
-      className="relative w-full max-w-2xl mx-auto"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8, delay: 1 }}
-    >
-      <form onSubmit={handleSubmit} className="relative">
-        <div className="relative bg-white/10 backdrop-blur-sm rounded-2xl border border-white/20 p-4 hover:bg-white/15 transition-all duration-300">
-          <div className="flex items-center space-x-3">
-            <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
-              <Sparkles className="w-4 h-4 text-white" />
-            </div>
-            <div className="flex-1 relative">
-              <input
-                type="text"
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onFocus={() => setIsTyping(false)}
-                onBlur={() => setIsTyping(true)}
-                placeholder={isTyping ? "" : "Ask anything..."}
-                className="w-full bg-transparent text-white placeholder-gray-400 outline-none text-lg"
-              />
-              {isTyping && (
-                <motion.div
-                  className="absolute inset-y-0 left-0 flex items-center text-gray-300 text-lg pointer-events-none"
-                  key={currentPrompt}
-                >
-                  <span>{displayText}</span>
-                  <motion.span
-                    className="ml-1 text-blue-400"
-                    animate={{ opacity: [0, 1, 0] }}
-                    transition={{ duration: 1, repeat: Infinity }}
-                  >
-                    |
-                  </motion.span>
-                </motion.div>
-              )}
-            </div>
-            <motion.button
-              type="submit"
-              className="p-2 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl hover:from-blue-600 hover:to-purple-700 transition-all duration-300 flex items-center justify-center"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              disabled={!inputValue.trim()}
-            >
-              <ChevronRight className="w-5 h-5 text-white" />
-            </motion.button>
+    <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      {/* Premium Background */}
+      <div className="absolute inset-0 bg-black">
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-transparent to-blue-900/20"></div>
+        
+        {/* Interactive Particle Sphere Background */}
+        <div className="absolute inset-0 opacity-60">
+          <InteractiveSphere />
+        </div>
+        
+        {/* Animated Grid */}
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg%20width=%2260%22%20height=%2260%22%20xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cdefs%3E%3Cpattern%20id=%22grid%22%20width=%2260%22%20height=%2260%22%20patternUnits=%22userSpaceOnUse%22%3E%3Cpath%20d=%22M%2060%200%20L%200%200%200%2060%22%20fill=%22none%22%20stroke=%22rgba(255,255,255,0.03)%22%20stroke-width=%221%22/%3E%3C/pattern%3E%3C/defs%3E%3Crect%20width=%22100%25%22%20height=%22100%25%22%20fill=%22url(%23grid)%22/%3E%3C/svg%3E')] opacity-50"></div>
+        
+        {/* Floating Computer Use Icons */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="floating-icon absolute top-1/4 left-1/4 text-purple-400 opacity-20">
+            <Monitor className="w-16 h-16" />
+          </div>
+          <div className="floating-icon absolute top-1/3 right-1/4 text-blue-400 opacity-20">
+            <MousePointer className="w-12 h-12" />
+          </div>
+          <div className="floating-icon absolute bottom-1/3 left-1/5 text-pink-400 opacity-20">
+            <Keyboard className="w-14 h-14" />
           </div>
         </div>
-      </form>
-      
-      {/* Floating suggestion tags */}
-      <motion.div
-        className="absolute -bottom-16 left-0 right-0 flex flex-wrap justify-center gap-2 opacity-60"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 0.6, y: 0 }}
-        transition={{ duration: 0.5, delay: 1.5 }}
+        
+        {/* Floating Orbs */}
+        <motion.div
+          className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl"
+          animate={{
+            x: [0, 100, 0],
+            y: [0, -100, 0],
+          }}
+          transition={{
+            duration: 20,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
+        />
+        <motion.div
+          className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl"
+          animate={{
+            x: [0, -100, 0],
+            y: [0, 100, 0],
+          }}
+          transition={{
+            duration: 20,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 10
+          }}
+        />
+      </div>
+
+      {/* Content */}
+      <motion.div 
+        className="relative z-10 max-w-6xl mx-auto px-6 text-center"
+        style={{ y, opacity }}
       >
-        {["@sequential", "@playwright", "@data-analysis", "@content"].map((tag, index) => (
-          <motion.span
-            key={tag}
-            className="px-3 py-1 bg-white/10 rounded-full text-sm text-gray-300 border border-white/20"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.3, delay: 1.7 + index * 0.1 }}
+        {/* Badge */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5 }}
+          className="inline-flex items-center space-x-2 px-4 py-2 bg-white/5 backdrop-blur-sm border border-white/10 rounded-full mb-8 group"
+        >
+          {/* H Logo */}
+          <motion.div 
+            className="relative w-6 h-6 flex items-center justify-center"
+            whileHover={{ scale: 1.1, rotate: 360 }}
+            transition={{ duration: 0.5 }}
           >
-            {tag}
-          </motion.span>
-        ))}
+            <div className="absolute inset-0 bg-gradient-to-br from-green-400 to-emerald-600 rounded blur-sm opacity-50"></div>
+            <div className="relative bg-gradient-to-br from-green-400 to-emerald-600 rounded px-1.5 py-0.5">
+              <span className="text-black font-bold text-xs">H</span>
+            </div>
+          </motion.div>
+          <span className="text-sm text-gray-300">Powered by Heuris Labs</span>
+        </motion.div>
+
+        {/* Main Headline */}
+        <AnimatedText
+          text="Self-Evolving AI Agents"
+          className="text-5xl md:text-7xl font-bold text-white mb-6"
+          delay={0.2}
+        />
+
+        {/* Gradient Text */}
+        <motion.h2
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.5 }}
+          className="text-2xl md:text-3xl font-semibold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent mb-6"
+        >
+          Build Your AI Workforce in Minutes
+        </motion.h2>
+
+        {/* Description */}
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.7 }}
+          className="text-lg md:text-xl text-gray-400 max-w-3xl mx-auto mb-12"
+        >
+          Deploy specialized AI agents that see, click, and type like humans. 
+          Automate any task across any application without APIs or integrations.
+        </motion.p>
+
+        {/* CTA Buttons */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.9 }}
+          className="flex flex-col sm:flex-row items-center justify-center gap-4"
+        >
+            <Pointer>
+              <MagneticButton className="gradient-button group px-8 py-4 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-medium rounded-xl hover:shadow-2xl hover:shadow-purple-500/20 transition-all duration-300 flex items-center space-x-2">
+                <a href="https://app.useoven.com" target="_blank" rel="noopener noreferrer" className="flex items-center space-x-2">
+              <span>Start Building</span>
+              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </a>
+              </MagneticButton>
+            </Pointer>
+            <Pointer>
+              <MagneticButton className="px-8 py-4 bg-white/5 backdrop-blur-sm border border-white/10 text-white font-medium rounded-xl hover:bg-white/10 transition-all duration-300 flex items-center space-x-2">
+              <Play className="w-5 h-5" />
+              <span>Watch Demo</span>
+              </MagneticButton>
+            </Pointer>
+        </motion.div>
+
+        {/* Social Proof */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 1.1 }}
+          className="mt-16 flex items-center justify-center space-x-8 text-gray-500"
+        >
+          <div className="flex items-center space-x-1">
+            <Star className="w-4 h-4 text-yellow-500 fill-current" />
+            <Star className="w-4 h-4 text-yellow-500 fill-current" />
+            <Star className="w-4 h-4 text-yellow-500 fill-current" />
+            <Star className="w-4 h-4 text-yellow-500 fill-current" />
+            <Star className="w-4 h-4 text-yellow-500 fill-current" />
+            <span className="ml-2 text-sm">5.0 from 1000+ teams</span>
+          </div>
+        </motion.div>
       </motion.div>
-    </motion.div>
+
+      {/* Scroll Indicator */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5, delay: 1.3 }}
+        className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
+      >
+        <motion.div
+          animate={{ y: [0, 10, 0] }}
+          transition={{ duration: 1.5, repeat: Infinity }}
+          className="text-gray-400"
+        >
+          <ChevronDown className="w-6 h-6" />
+        </motion.div>
+      </motion.div>
+    </section>
   );
 };
 
-// Header Component with Premium Floating Navbar (Cursor-style)
-const Header = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-
+// Custom Cursor Component
+const CustomCursor = () => {
+  const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
+  const [isPointer, setIsPointer] = useState(false);
+  const [isClicking, setIsClicking] = useState(false);
+  const [cursorVariant, setCursorVariant] = useState('default');
+  
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+    const handleMouseMove = (e) => {
+      setCursorPos({ x: e.clientX, y: e.clientY });
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    
+    const handleMouseDown = () => setIsClicking(true);
+    const handleMouseUp = () => setIsClicking(false);
+    
+    const handleMouseOver = (e) => {
+      const target = e.target;
+      const isInteractive = 
+        target.tagName === 'BUTTON' ||
+        target.tagName === 'A' ||
+        target.tagName === 'INPUT' ||
+        target.closest('button') ||
+        target.closest('a') ||
+        window.getComputedStyle(target).cursor === 'pointer';
+      
+      setIsPointer(isInteractive);
+      
+      // Check for specific elements to apply special cursor styles
+      if (target.closest('.gradient-button')) {
+        setCursorVariant('gradient');
+      } else if (target.closest('.tool-example')) {
+        setCursorVariant('tool');
+      } else if (target.closest('.glass-input')) {
+        setCursorVariant('text');
+      } else {
+        setCursorVariant('default');
+      }
+    };
+    
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousedown', handleMouseDown);
+    window.addEventListener('mouseup', handleMouseUp);
+    window.addEventListener('mouseover', handleMouseOver);
+    
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mousedown', handleMouseDown);
+      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('mouseover', handleMouseOver);
+    };
   }, []);
-
-  const navItems = [
-    { href: "#pricing", label: "Pricing" },
-    { href: "#features", label: "Features" },
-    { href: "#enterprise", label: "Enterprise" },
-    { href: "#blog", label: "Blog" },
-    { href: "#forum", label: "Forum" },
-    { href: "#careers", label: "Careers" }
-  ];
-
+  
   return (
     <>
-      {/* Top gradient bar like Cursor */}
-      <div className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-600 via-pink-500 via-orange-500 to-green-400 z-50"></div>
-      
-      <motion.header 
-        className={`fixed top-1 left-0 right-0 z-40 transition-all duration-300 ${
-          isScrolled ? "bg-black/95 backdrop-blur-xl" : "bg-black/90 backdrop-blur-lg"
-        }`}
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.8 }}
+      {/* Custom Pointer Cursor */}
+      <motion.div
+        className="fixed pointer-events-none z-[100]"
+        animate={{
+          x: cursorPos.x,
+          y: cursorPos.y,
+          scale: isClicking ? 0.9 : 1,
+          rotate: isPointer ? -5 : 0,
+        }}
+        transition={{
+          type: "spring",
+          stiffness: 400,
+          damping: 25,
+          mass: 0.5,
+        }}
       >
-        <div className="max-w-7xl mx-auto px-6 py-3">
-          <div className="flex items-center justify-between">
-            {/* Logo */}
-            <motion.div 
-              className="flex items-center space-x-2"
-              whileHover={{ scale: 1.05 }}
-            >
-              <div className="w-7 h-7 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-white" />
-              </div>
-              <span className="text-lg font-bold text-white">OVEN AI</span>
-            </motion.div>
-            
-            {/* Upgraded Floating Navigation with Radix UI */}
-            <nav className="hidden md:flex space-x-2">
-              {navItems.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className="text-sm font-medium text-gray-300 hover:text-white rounded-lg transition-colors duration-200"
-                >
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-            {/* Action Buttons */}
-            <div className="flex items-center space-x-3">
-              <button className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white transition-colors duration-200">
-                Sign in
-              </button>
-              <a
-                href="https://app.useoven.com"
-                className="px-5 py-2 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg text-white font-medium hover:from-purple-600 hover:to-blue-500 transition-all duration-200"
-              >
-                Download
-              </a>
-            </div>
-          </div>
-        </div>
-      </motion.header>
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          style={{ 
+            transform: 'translate(-2px, -2px)',
+            filter: cursorVariant === 'gradient' ? 'drop-shadow(0 0 6px rgba(147, 51, 234, 0.5))' :
+                    cursorVariant === 'tool' ? 'drop-shadow(0 0 6px rgba(34, 197, 94, 0.5))' :
+                    'drop-shadow(0 0 4px rgba(0, 0, 0, 0.3))'
+          }}
+        >
+          <defs>
+            <linearGradient id="pointer-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={
+                cursorVariant === 'gradient' ? '#9333ea' :
+                cursorVariant === 'tool' ? '#22c55e' :
+                cursorVariant === 'text' ? '#3b82f6' :
+                '#ffffff'
+              } />
+              <stop offset="100%" stopColor={
+                cursorVariant === 'gradient' ? '#3b82f6' :
+                cursorVariant === 'tool' ? '#10b981' :
+                cursorVariant === 'text' ? '#06b6d4' :
+                '#e5e5e5'
+              } />
+            </linearGradient>
+            <linearGradient id="pointer-gradient-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor={
+                cursorVariant === 'gradient' ? '#7c3aed' :
+                cursorVariant === 'tool' ? '#16a34a' :
+                cursorVariant === 'text' ? '#2563eb' :
+                '#a3a3a3'
+              } />
+              <stop offset="100%" stopColor={
+                cursorVariant === 'gradient' ? '#2563eb' :
+                cursorVariant === 'tool' ? '#059669' :
+                cursorVariant === 'text' ? '#0891b2' :
+                '#737373'
+              } />
+            </linearGradient>
+          </defs>
+          
+          {/* Pointer Shape */}
+          <path
+            d="M5.5 3.5L19 12L12 14L8.5 20.5L5.5 3.5Z"
+            fill="url(#pointer-gradient)"
+            stroke="url(#pointer-gradient-dark)"
+            strokeWidth="1"
+            strokeLinejoin="round"
+            opacity={isPointer ? 1 : 0.9}
+          />
+          
+          {/* Inner highlight for depth */}
+          <path
+            d="M7 5L15 11L11 12.5L9 16L7 5Z"
+            fill="white"
+            opacity={0.3}
+          />
+        </svg>
+        
+        {/* Click ripple effect */}
+        <motion.div
+          className="absolute top-4 left-4"
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{
+            scale: isClicking ? [0, 2.5] : 0,
+            opacity: isClicking ? [0.5, 0] : 0,
+          }}
+          transition={{ duration: 0.4 }}
+        >
+          <div className={`w-3 h-3 rounded-full ${
+            cursorVariant === 'gradient' ? 'bg-purple-400' :
+            cursorVariant === 'tool' ? 'bg-green-400' :
+            cursorVariant === 'text' ? 'bg-blue-400' :
+            'bg-white'
+          }`} />
+        </motion.div>
+      </motion.div>
+      
+      {/* Trailing effect for movement */}
+      <motion.div
+        className="fixed pointer-events-none z-[99]"
+        animate={{
+          x: cursorPos.x,
+          y: cursorPos.y,
+        }}
+        transition={{
+          type: "spring",
+          stiffness: 150,
+          damping: 25,
+          mass: 1,
+        }}
+      >
+        <div 
+          className={`w-1 h-1 rounded-full opacity-30 ${
+            cursorVariant === 'gradient' ? 'bg-purple-400' :
+            cursorVariant === 'tool' ? 'bg-green-400' :
+            cursorVariant === 'text' ? 'bg-blue-400' :
+            'bg-white'
+          }`}
+          style={{ transform: 'translate(8px, 8px)' }}
+        />
+      </motion.div>
     </>
   );
 };
 
-// Hero Section Component
-const HeroSection = () => {
+// Interactive Chatbox Section
+const InteractiveChatbox = () => {
+  const [inputValue, setInputValue] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const [selectedExample, setSelectedExample] = useState(null);
+  const inputRef = useRef(null);
+  const sectionRef = useRef(null);
+  
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"]
+  });
+  
+  const opacity = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0, 1, 1, 0]);
+  const scale = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0.8, 1, 1, 0.8]);
+  
+  const examples = [
+    {
+      icon: Globe,
+      text: "Use @playwright tool to automate web testing across all browsers",
+      color: "from-purple-500 to-pink-500",
+      tool: "@playwright",
+      shimmer: true
+    },
+    {
+      icon: Brain,
+      text: "Use @sequential-thinking to solve complex multi-step problems",
+      color: "from-blue-500 to-cyan-500",
+      tool: "@sequential-thinking",
+      pulse: true
+    },
+    {
+      icon: Monitor,
+      text: "Use @computer-use tool to control any desktop application",
+      color: "from-green-500 to-emerald-500",
+      tool: "@computer-use",
+      glow: true
+    },
+    {
+      icon: Zap,
+      text: "Use @api-integration to connect and sync data between services",
+      color: "from-orange-500 to-red-500",
+      tool: "@api-integration",
+      spark: true
+    }
+  ];
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (inputValue.trim()) {
+      window.location.href = 'https://app.useoven.com';
+    }
+  };
+
+  const handleExampleClick = (example) => {
+    if (isTyping) return;
+    
+    setSelectedExample(example);
+    setInputValue("");
+    setIsTyping(true);
+    
+    // Clear any existing typing
+    if (inputRef.current) {
+      inputRef.current.value = "";
+    }
+    
+    // Simulate typing effect with variable speed
+    let currentIndex = 0;
+    const typeChar = () => {
+      if (currentIndex <= example.text.length) {
+        setInputValue(example.text.substring(0, currentIndex));
+        currentIndex++;
+        
+        // Variable typing speed for more natural effect
+        const nextDelay = example.text[currentIndex - 1] === ' ' ? 50 : 20 + Math.random() * 30;
+        setTimeout(typeChar, nextDelay);
+      } else {
+        setIsTyping(false);
+        inputRef.current?.focus();
+      }
+    };
+    
+    setTimeout(typeChar, 100);
+  };
+
   return (
-    <section className="min-h-screen relative overflow-hidden">
-      {/* Gradient Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-blue-900 to-purple-900" />
-      
-      {/* Animated Background Pattern */}
-      <div className="absolute inset-0 opacity-10">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-blue-500 rounded-full mix-blend-multiply filter blur-xl animate-pulse" />
-        <div className="absolute top-40 right-10 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-xl animate-pulse delay-1000" />
-        <div className="absolute bottom-20 left-1/2 w-72 h-72 bg-pink-500 rounded-full mix-blend-multiply filter blur-xl animate-pulse delay-2000" />
-      </div>
-      
-      {/* Floating Computer Use Icons */}
-      <div className="absolute inset-0 overflow-hidden">
+    <section ref={sectionRef} className="py-24 relative overflow-hidden">
+      {/* Background Effects */}
+      <div className="absolute inset-0">
         <motion.div
-          className="absolute top-1/4 left-1/4 text-blue-400 opacity-20"
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-purple-600/10 rounded-full blur-3xl"
+          animate={{
+            scale: [1, 1.2, 1],
+            rotate: [0, 180, 360],
+          }}
+          transition={{
+            duration: 20,
+            repeat: Infinity,
+            ease: "linear"
+          }}
+        />
+        <motion.div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-600/10 rounded-full blur-3xl"
+          animate={{
+            scale: [1.2, 1, 1.2],
+            rotate: [360, 180, 0],
+          }}
+          transition={{
+            duration: 20,
+            repeat: Infinity,
+            ease: "linear"
+          }}
+        />
+      </div>
+
+      <motion.div 
+        className="relative z-10 max-w-4xl mx-auto px-6"
+        style={{ opacity, scale }}
+      >
+        {/* Section Header */}
+        <div className="text-center mb-12">
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            viewport={{ once: true }}
+            className="text-4xl md:text-5xl font-bold text-white mb-4"
+          >
+            Try It Now
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            viewport={{ once: true }}
+            className="text-xl text-gray-400"
+          >
+            Describe any task and see the magic happen
+          </motion.p>
+        </div>
+
+        {/* Liquid Glass Chatbox */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+          viewport={{ once: true }}
+          className="relative group"
+        >
+          {/* Liquid Glass Effect Container */}
+          <motion.div 
+            className="absolute -inset-1 bg-gradient-to-r from-purple-600 via-blue-600 to-purple-600 rounded-2xl blur-lg opacity-30 group-hover:opacity-50 transition-opacity duration-500"
+            animate={{
+              background: [
+                "linear-gradient(to right, #9333ea, #3b82f6, #9333ea)",
+                "linear-gradient(to right, #3b82f6, #9333ea, #3b82f6)",
+                "linear-gradient(to right, #9333ea, #3b82f6, #9333ea)"
+              ]
+            }}
+            transition={{
+              duration: 5,
+              repeat: Infinity,
+              ease: "linear"
+            }}
+          />
+          
+          <div className="relative bg-black/40 backdrop-blur-xl border border-white/10 rounded-2xl p-8 shadow-2xl overflow-hidden">
+            {/* Shimmer effect */}
+            <motion.div
+              className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/5 to-transparent"
+              animate={{ translateX: ['-100%', '100%'] }}
+              transition={{ duration: 3, repeat: Infinity, repeatDelay: 2 }}
+            />
+            {/* Input Form */}
+            <form onSubmit={handleSubmit} className="relative">
+              <motion.div 
+                className="relative"
+                whileHover={{ scale: 1.01 }}
+                transition={{ duration: 0.2 }}
+              >
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  placeholder="What would you like to automate?"
+                  className="glass-input w-full px-6 py-4 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-white/30 transition-all duration-300 pr-16"
+                  disabled={isTyping}
+                />
+                <Pointer>
+                  <motion.button
+                    type="submit"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-3 bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg text-white hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-300 disabled:opacity-50 hover:brightness-110"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                    disabled={!inputValue.trim() || isTyping}
+                  >
+                    <Send className="w-4 h-4" />
+                  </motion.button>
+                </Pointer>
+              </motion.div>
+            </form>
+
+            {/* Example Prompts */}
+            <div className="mt-6 space-y-3">
+              <p className="text-sm text-gray-400 mb-4 flex items-center gap-2">
+                <Command className="w-4 h-4" />
+                Try these examples:
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {examples.map((example, index) => {
+                  const Icon = example.icon;
+                  return (
+                    <motion.button
+                      key={index}
+                      onClick={() => handleExampleClick(example)}
+                      className={`tool-example group relative p-4 bg-white/5 border border-white/10 rounded-lg text-left hover:border-white/20 transition-all duration-300 overflow-hidden ${
+                        selectedExample === example ? 'border-white/30 bg-white/10' : ''
+                      }`}
+                      initial={{ opacity: 0, x: -20, rotateX: -15 }}
+                      whileInView={{ opacity: 1, x: 0, rotateX: 0 }}
+                      transition={{ 
+                        duration: 0.6, 
+                        delay: 0.3 + index * 0.1,
+                        type: "spring",
+                        stiffness: 100
+                      }}
+                      viewport={{ once: true }}
+                      whileHover={{ 
+                        scale: 1.02,
+                        y: -2,
+                        transition: { duration: 0.2 }
+                      }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      {/* Multiple gradient layers for depth */}
+                      <motion.div 
+                        className={`absolute inset-0 bg-gradient-to-r ${example.color} opacity-0 group-hover:opacity-20 transition-opacity duration-300`}
+                        whileHover={{
+                          opacity: [0.1, 0.2, 0.1],
+                          transition: { duration: 2, repeat: Infinity }
+                        }}
+                      />
+                      
+                      {/* Shimmer effect for selected */}
+                      {selectedExample === example && (
+                        <motion.div
+                          className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent"
+                          animate={{ translateX: ['-100%', '100%'] }}
+                          transition={{ duration: 1.5, repeat: Infinity }}
+                        />
+                      )}
+                      
+                      {/* Glow effect */}
+                      {example.glow && (
+                        <motion.div
+                          className="absolute inset-0 bg-green-500/20 rounded-lg blur-xl"
+                          animate={{ opacity: [0, 0.3, 0] }}
+                          transition={{ duration: 2, repeat: Infinity }}
+                        />
+                      )}
+                      
+                      {/* Pulse effect */}
+                      {example.pulse && (
+                        <motion.div
+                          className="absolute inset-0 border-2 border-blue-500/30 rounded-lg"
+                          animate={{ scale: [1, 1.05, 1], opacity: [0.5, 0, 0.5] }}
+                          transition={{ duration: 2, repeat: Infinity }}
+                        />
+                      )}
+                      
+                      <div className="relative flex items-start gap-3">
+                        <motion.div 
+                          className={`relative p-2 bg-gradient-to-r ${example.color} rounded-lg`}
+                          whileHover={{ rotate: 360 }}
+                          transition={{ duration: 0.5 }}
+                        >
+                          {/* Icon background animation */}
+                          {example.spark && (
+                            <motion.div
+                              className="absolute inset-0 bg-orange-400/30 rounded-lg blur"
+                              animate={{ scale: [1, 1.2, 1] }}
+                              transition={{ duration: 1, repeat: Infinity }}
+                            />
+                          )}
+                          <Icon className="w-4 h-4 text-white relative z-10" />
+                        </motion.div>
+                        <div className="flex-1">
+                          <motion.span 
+                            className="text-sm text-gray-300 group-hover:text-white transition-colors duration-300 block"
+                            initial={{ opacity: 0.8 }}
+                            whileHover={{ opacity: 1 }}
+                          >
+                            Use <span className={`font-mono font-semibold bg-gradient-to-r ${example.color} bg-clip-text text-transparent`}>
+                              {example.tool}
+                            </span> {example.text.split(example.tool)[1]}
+                          </motion.span>
+                          
+                          {/* Typing indicator when selected */}
+                          {selectedExample === example && isTyping && (
+                            <motion.div className="flex gap-1 mt-1">
+                              {[0, 1, 2].map((i) => (
+                                <motion.div
+                                  key={i}
+                                  className="w-1 h-1 bg-white/50 rounded-full"
+                                  animate={{ opacity: [0.3, 1, 0.3] }}
+                                  transition={{ 
+                                    duration: 1.4, 
+                                    repeat: Infinity, 
+                                    delay: i * 0.2 
+                                  }}
+                                />
+                              ))}
+                            </motion.div>
+                          )}
+                        </div>
+                      </div>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Press Enter Hint */}
+            <motion.div 
+              className="mt-6 text-center"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1, duration: 0.5 }}
+            >
+              <p className="text-sm text-gray-400">
+                Press <kbd className="px-2 py-1 bg-white/10 border border-white/20 rounded text-xs text-white">Enter</kbd> to launch Oven AI
+              </p>
+            </motion.div>
+          </div>
+        </motion.div>
+
+        {/* Floating Elements */}
+        <motion.div
+          className="absolute -top-10 -left-10 w-20 h-20 bg-purple-600/20 rounded-full blur-2xl"
           animate={{
             y: [0, -20, 0],
-            rotate: [0, 5, 0],
+            x: [0, 10, 0],
           }}
           transition={{
             duration: 4,
             repeat: Infinity,
             ease: "easeInOut"
           }}
-        >
-          <Monitor className="w-16 h-16" />
-        </motion.div>
+        />
         <motion.div
-          className="absolute top-1/3 right-1/4 text-purple-400 opacity-20"
+          className="absolute -bottom-10 -right-10 w-24 h-24 bg-blue-600/20 rounded-full blur-2xl"
           animate={{
             y: [0, 20, 0],
-            rotate: [0, -5, 0],
+            x: [0, -10, 0],
           }}
           transition={{
-            duration: 3,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 1
-          }}
-        >
-          <MousePointer className="w-12 h-12" />
-        </motion.div>
-        <motion.div
-          className="absolute bottom-1/3 left-1/5 text-pink-400 opacity-20"
-          animate={{
-            y: [0, -15, 0],
-            rotate: [0, 10, 0],
-          }}
-          transition={{
-            duration: 3.5,
+            duration: 4,
             repeat: Infinity,
             ease: "easeInOut",
             delay: 2
           }}
-        >
-          <Keyboard className="w-14 h-14" />
-        </motion.div>
-      </div>
-      
-      <div className="relative z-10 max-w-7xl mx-auto px-6 pt-32 pb-20">
-        <div className="text-center">
-          {/* Backed by Heuris Labs Badge */}
-          <motion.div
-            className="inline-flex items-center space-x-2 bg-slate-800/50 backdrop-blur-sm px-4 py-2 rounded-full mb-8"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-          >
-            <div className="w-4 h-4 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-              <span className="text-white text-xs font-bold">H</span>
-            </div>
-            <span className="text-gray-300 text-sm">Backed by</span>
-            <span className="text-white text-sm font-medium">Heuris Labs</span>
-          </motion.div>
-          
-          {/* Main Heading with Blur Effect */}
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.4 }}
-          >
-            <BlurText
-              text="Self-Evolving AI Agents"
-              delay={150}
-              animateBy="words"
-              direction="top"
-              className="text-6xl md:text-8xl font-bold text-white mb-6 leading-tight"
-            />
-          </motion.div>
-          
-          {/* Motto */}
-          <motion.h2
-            className="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400 mb-6"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
-          >
-            Your AI Workforce Awaits
-          </motion.h2>
-          
-          {/* Subheading */}
-          <motion.p
-            className="text-xl md:text-2xl text-gray-300 mb-4 max-w-4xl mx-auto"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.8 }}
-          >
-            Stop just automating tasks. Start building your AI-powered team to run and scale your business operations 24/7.
-          </motion.p>
-          
-          <motion.p
-            className="text-lg text-gray-400 mb-12 max-w-3xl mx-auto"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 1 }}
-          >
-            For small businesses, growth is a constant battle against limited resources. Deploy a dedicated team of AI specialists without the cost and complexity of hiring.
-          </motion.p>
-          
-          {/* Interactive Text Input */}
-          <AnimatedTextInput />
-          
-          {/* Enhanced Tool Integration Pills */}
-          <motion.div
-            className="flex flex-wrap justify-center gap-4 mt-20"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 1.2 }}
-          >
-            {[
-              { icon: Users, label: "AI Workforce", active: true },
-              { icon: Brain, label: "Sales Operations", active: false },
-              { icon: Bot, label: "Customer Support", active: false },
-              { icon: Cpu, label: "DevOps Engineer", active: false },
-              { icon: FileText, label: "Content Creator", active: false },
-              { icon: Activity, label: "Financial Analyst", active: false }
-            ].map((tool, index) => (
-              <motion.button
-                key={tool.label}
-                className={`flex items-center space-x-2 px-4 py-2 rounded-full transition-all duration-200 ${
-                  tool.active 
-                    ? "bg-white text-gray-900" 
-                    : "bg-slate-800/50 text-gray-300 hover:bg-slate-700/50"
-                }`}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.5, delay: 1.4 + index * 0.1 }}
-              >
-                <tool.icon className="w-4 h-4" />
-                <span className="text-sm font-medium">{tool.label}</span>
-              </motion.button>
-            ))}
-          </motion.div>
-        </div>
-      </div>
+        />
+      </motion.div>
     </section>
   );
 };
 
-// Challenge Section - Streamlined
-const ChallengeSection = () => {
-  return (
-    <section className="py-20 bg-gray-900/50 backdrop-blur-xl">
-      <div className="max-w-6xl mx-auto px-6">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-            Scale Beyond Human Limits
-          </h2>
-          <motion.p
-            className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            viewport={{ once: true }}
-          >
-            Small teams, big ambitions. Our AI agents handle complex workflows so your team can focus on what matters most.
-          </motion.p>
-        </motion.div>
-      </div>
-    </section>
-  );
-};
+// Enhanced Feature Card Component with GSAP
+const FeatureCard = ({ icon: Icon, title, description, delay = 0 }) => {
+  const cardRef = useRef(null);
 
-// Solution Section - Streamlined
-const SolutionSection = () => {
-  return (
-    <section className="py-20 bg-slate-900/50 backdrop-blur-xl">
-      <div className="max-w-6xl mx-auto px-6">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-            AI That Actually Works
-          </h2>
-          <motion.p
-            className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            viewport={{ once: true }}
-          >
-            Deploy specialized AI agents that see, understand, and interact with any interface just like your team would.
-          </motion.p>
-        </motion.div>
-      </div>
-    </section>
-  );
-};
+  useEffect(() => {
+    const element = cardRef.current;
+    if (!element) return;
 
-// How It Works Section
-const HowItWorksSection = () => {
-  const steps = [
-    {
-      number: "1",
-      title: "Choose Your Workers",
-      description: "Select from a marketplace of pre-built AI workers with specializations like Sales Operations, Customer Support, DevOps, and more.",
-      icon: Users
-    },
-    {
-      number: "2", 
-      title: "Assign Them to a Team",
-      description: "Integrate your AI workers into your company structure. Assign them to departments and give them roles, just like you would with a human employee.",
-      icon: Target
-    },
-    {
-      number: "3",
-      title: "Deploy Pre-Built Processes",
-      description: "Use our library of process blueprints to get your AI team working on complex tasks immediately. From generating sales reports to managing customer onboarding.",
-      icon: Zap
-    }
-  ];
+    gsap.fromTo(element, 
+      { 
+        opacity: 0, 
+        y: 50,
+        scale: 0.9
+      },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.8,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: element,
+          start: "top 80%",
+          end: "bottom 20%",
+          toggleActions: "play none none reverse"
+        }
+      }
+    );
+  }, []);
 
   return (
-    <section className="py-20 bg-black">
-      <div className="max-w-7xl mx-auto px-6">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-            Build Your AI Team in 3 Simple Steps
-          </h2>
-        </motion.div>
-        
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-3 gap-8"
-          variants={staggerChildren}
-          initial="initial"
-          whileInView="animate"
-          viewport={{ once: true }}
-        >
-          {steps.map((step, index) => (
-            <motion.div
-              key={step.number}
-              className="text-center group"
-              variants={fadeInUp}
-              whileHover={{ y: -5 }}
-            >
-              <div className="relative mb-6">
-                <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:shadow-2xl group-hover:shadow-blue-500/25 transition-all duration-300">
-                  <step.icon className="w-10 h-10 text-white" />
-                </div>
-                <div className="absolute -top-2 -right-2 w-8 h-8 bg-white rounded-full flex items-center justify-center text-gray-900 font-bold text-sm">
-                  {step.number}
-                </div>
-              </div>
-              <h3 className="text-xl font-semibold text-white mb-4 group-hover:text-blue-400 transition-colors">
-                {step.title}
-              </h3>
-              <p className="text-gray-400 leading-relaxed">
-                {step.description}
-              </p>
-            </motion.div>
-          ))}
-        </motion.div>
+    <motion.div
+      ref={cardRef}
+      className="group relative"
+      whileHover={{ y: -5 }}
+      transition={{ duration: 0.3 }}
+    >
+      <div className="absolute inset-0 bg-gradient-to-br from-purple-600/20 to-blue-600/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+      <div className="relative bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 hover:border-white/20 transition-all duration-300">
+        <Pointer>
+          <MagneticButton className="w-14 h-14 bg-gradient-to-br from-purple-600 to-blue-600 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+            <Icon className="w-7 h-7 text-white" />
+          </MagneticButton>
+        </Pointer>
+        <h3 className="text-xl font-semibold text-white mb-3">{title}</h3>
+        <p className="text-gray-400 leading-relaxed">{description}</p>
       </div>
-    </section>
+    </motion.div>
   );
 };
 
-// AI Employees Section - Premium Cards
-const AIEmployeesSection = () => {
-  const employees = [
-    {
-      title: "Sales Operations",
-      description: "Qualify leads, update CRM, manage communications",
-      icon: TrendingUp,
-      color: "from-green-500 to-blue-600"
-    },
-    {
-      title: "Customer Support", 
-      description: "24/7 support, ticket resolution, satisfaction tracking",
-      icon: Users,
-      color: "from-blue-500 to-purple-600"
-    },
-    {
-      title: "DevOps Engineer",
-      description: "Code deployments, testing, infrastructure monitoring",
-      icon: Settings,
-      color: "from-purple-500 to-pink-600"
-    },
-    {
-      title: "Content Creator",
-      description: "Blog posts, social media, marketing materials",
-      icon: PencilIcon,
-      color: "from-pink-500 to-red-600"
-    },
-    {
-      title: "Financial Analyst",
-      description: "Invoice processing, expense management, reporting",
-      icon: Activity,
-      color: "from-orange-500 to-yellow-600"
-    },
-    {
-      title: "Data Processor",
-      description: "Data entry, validation, migration tasks",
-      icon: FileText,
-      color: "from-teal-500 to-green-600"
-    }
-  ];
+// Enhanced Premium Features Section
+const PremiumFeatures = () => {
+  const sectionRef = useRef(null);
 
-  return (
-    <section className="py-20 bg-black/50 backdrop-blur-xl">
-      <div className="max-w-6xl mx-auto px-6">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-            Specialized AI Workers
-          </h2>
-          <p className="text-xl text-gray-400 max-w-3xl mx-auto">
-            Deploy experts across every department
-          </p>
-        </motion.div>
-        
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-          variants={staggerChildren}
-          initial="initial"
-          whileInView="animate"
-          viewport={{ once: true }}
-        >
-          {employees.map((employee, index) => (
-            <motion.div
-              key={employee.title}
-              className="bg-slate-900/70 backdrop-blur-sm rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-all duration-300 group relative overflow-hidden"
-              variants={fadeInUp}
-              whileHover={{ scale: 1.02, y: -5 }}
-            >
-              <div className={`absolute inset-0 bg-gradient-to-br ${employee.color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`} />
-              
-              <div className="relative z-10">
-                <div className={`w-12 h-12 bg-gradient-to-br ${employee.color} rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                  <employee.icon className="w-6 h-6 text-white" />
-                </div>
-                
-                <h3 className="text-xl font-semibold text-white mb-3 group-hover:text-blue-400 transition-colors">
-                  {employee.title}
-                </h3>
-                
-                <p className="text-gray-400 leading-relaxed text-sm">
-                  {employee.description}
-                </p>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
-      </div>
-    </section>
-  );
-};
+  useEffect(() => {
+    const element = sectionRef.current;
+    if (!element) return;
 
-// Why Oven AI Section
-const WhyOvenAISection = () => {
-  const benefits = [
-    {
-      title: "Reduce Costs",
-      description: "Get access to specialized expertise without the overhead of hiring.",
-      icon: TrendingUp
-    },
-    {
-      title: "Increase Efficiency", 
-      description: "Automate complex, multi-step processes and free up your human team for high-value work.",
-      icon: Zap
-    },
-    {
-      title: "Scale with Confidence",
-      description: "Grow your business operations without a proportional increase in your team size.",
-      icon: Target
-    },
-    {
-      title: "Maintain Control",
-      description: "Our human-in-the-loop system ensures you have the final say on critical decisions.",
-      icon: Shield
-    }
-  ];
+    gsap.fromTo(element.querySelectorAll('.feature-header'), 
+      { 
+        opacity: 0, 
+        y: 50 
+      },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.8,
+        stagger: 0.2,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: element,
+          start: "top 80%",
+          end: "bottom 20%",
+          toggleActions: "play none none reverse"
+        }
+      }
+    );
+  }, []);
 
-  return (
-    <section className="py-20 bg-slate-900">
-      <div className="max-w-7xl mx-auto px-6">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-            Scale Your Operations, Not Your Headcount
-          </h2>
-        </motion.div>
-        
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8"
-          variants={staggerChildren}
-          initial="initial"
-          whileInView="animate"
-          viewport={{ once: true }}
-        >
-          {benefits.map((benefit, index) => (
-            <motion.div
-              key={benefit.title}
-              className="text-center group"
-              variants={fadeInUp}
-              whileHover={{ scale: 1.05, y: -5 }}
-            >
-              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:shadow-2xl group-hover:shadow-blue-500/25 transition-all duration-300">
-                <benefit.icon className="w-8 h-8 text-white" />
-              </div>
-              <h3 className="text-xl font-semibold text-white mb-4 group-hover:text-blue-400 transition-colors">
-                {benefit.title}
-              </h3>
-              <p className="text-gray-400 leading-relaxed">
-                {benefit.description}
-              </p>
-            </motion.div>
-          ))}
-        </motion.div>
-      </div>
-    </section>
-  );
-};
-
-// App Integrations Section - Streamlined
-const AppIntegrations = () => {
-  const apps = [
-    { name: "Gmail", icon: "📧", color: "bg-red-500" },
-    { name: "Calendar", icon: "📅", color: "bg-blue-500" },
-    { name: "Docs", icon: "📄", color: "bg-blue-600" },
-    { name: "Zoom", icon: "💻", color: "bg-blue-500" },
-    { name: "Notion", icon: "📝", color: "bg-gray-800" },
-    { name: "Sheets", icon: "📊", color: "bg-green-500" },
-    { name: "Linear", icon: "📐", color: "bg-purple-500" },
-    { name: "Slack", icon: "💬", color: "bg-purple-600" },
-    { name: "Figma", icon: "🎨", color: "bg-orange-500" },
-    { name: "GitHub", icon: "💻", color: "bg-gray-700" },
-    { name: "Trello", icon: "📋", color: "bg-blue-400" },
-    { name: "Salesforce", icon: "☁️", color: "bg-blue-700" }
-  ];
-
-  return (
-    <section className="py-20 bg-slate-900/50 backdrop-blur-xl">
-      <div className="max-w-6xl mx-auto px-6">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-            Works with Your Tools
-          </h2>
-          <p className="text-xl text-gray-400 max-w-3xl mx-auto">
-            Seamlessly integrates with 200+ apps and services
-          </p>
-        </motion.div>
-        
-        {/* App Icons Grid */}
-        <motion.div
-          className="flex flex-wrap justify-center gap-6 mb-16"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          viewport={{ once: true }}
-        >
-          {apps.map((app, index) => (
-            <motion.div
-              key={app.name}
-              className={`w-16 h-16 ${app.color} rounded-2xl flex items-center justify-center text-2xl hover:scale-110 transition-transform duration-200 cursor-pointer shadow-lg`}
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.4 + index * 0.1 }}
-              viewport={{ once: true }}
-              whileHover={{ scale: 1.1 }}
-            >
-              {app.icon}
-            </motion.div>
-          ))}
-        </motion.div>
-      </div>
-    </section>
-  );
-};
-
-// Enhanced Workflow Cards Component - Streamlined
-const WorkflowCards = () => {
-  const workflows = [
-    {
-      title: "E-commerce Automation",
-      description: "Complete purchases, analyze products, process checkouts",
-      apps: ["👁️", "🖱️", "⌨️"],
-      category: "Computer Use",
-      color: "from-blue-500 to-purple-600"
-    },
-    {
-      title: "Data Entry & Forms",
-      description: "Fill forms, process data, smart input automation",
-      apps: ["📝", "🖥️", "📊"],
-      category: "Automation",
-      color: "from-green-500 to-blue-600"
-    },
-    {
-      title: "Web Research",
-      description: "Navigate sites, extract data, compile information",
-      apps: ["🔍", "📄", "🗂️"],
-      category: "Research",
-      color: "from-purple-500 to-pink-600"
-    },
-    {
-      title: "Social Media",
-      description: "Post content, respond to messages, manage accounts",
-      apps: ["📱", "💬", "📸"],
-      category: "Social",
-      color: "from-pink-500 to-red-600"
-    },
-    {
-      title: "Email & Communication",
-      description: "Read emails, compose responses, manage workflows",
-      apps: ["📧", "🤖", "📋"],
-      category: "Communication",
-      color: "from-orange-500 to-yellow-600"
-    },
-    {
-      title: "Document Processing",
-      description: "Extract text, analyze documents, process files",
-      apps: ["📄", "🔍", "⚡"],
-      category: "Processing",
-      color: "from-teal-500 to-green-600"
-    }
-  ];
-
-  return (
-    <section className="py-20 bg-black/50 backdrop-blur-xl">
-      <div className="max-w-6xl mx-auto px-6">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-            Computer Use Workflows
-          </h2>
-          <p className="text-xl text-gray-400 max-w-3xl mx-auto">
-            Automate complex tasks across any digital interface
-          </p>
-        </motion.div>
-        
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-          variants={staggerChildren}
-          initial="initial"
-          whileInView="animate"
-          viewport={{ once: true }}
-        >
-          {workflows.map((workflow, index) => (
-            <motion.div
-              key={workflow.title}
-              className="bg-slate-900/70 backdrop-blur-sm rounded-2xl p-6 border border-slate-800 hover:border-slate-700 transition-all duration-300 group relative overflow-hidden"
-              variants={fadeInUp}
-              whileHover={{ scale: 1.02, y: -5 }}
-            >
-              {/* Gradient Background */}
-              <div className={`absolute inset-0 bg-gradient-to-br ${workflow.color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`} />
-              
-              <div className="relative z-10">
-                <div className="flex items-start space-x-2 mb-4">
-                  {workflow.apps.map((app, appIndex) => (
-                    <motion.div 
-                      key={appIndex} 
-                      className="w-8 h-8 text-xl flex items-center justify-center bg-slate-800 rounded-lg group-hover:scale-110 transition-transform"
-                      whileHover={{ rotate: 360 }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      {app}
-                    </motion.div>
-                  ))}
-                </div>
-                
-                <div className="mb-3">
-                  <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium bg-gradient-to-r ${workflow.color} text-white`}>
-                    {workflow.category}
-                  </span>
-                </div>
-                
-                <h3 className="text-lg font-semibold text-white mb-3 group-hover:text-blue-400 transition-colors">
-                  {workflow.title}
-                </h3>
-                
-                <p className="text-gray-400 text-sm mb-6 leading-relaxed">
-                  {workflow.description}
-                </p>
-                
-                <motion.button
-                  className="flex items-center space-x-2 text-gray-400 hover:text-white transition-colors group-hover:translate-x-1 w-full"
-                  whileHover={{ x: 5 }}
-                >
-                  <span className="text-sm">Run now</span>
-                  <ChevronRight className="w-4 h-4" />
-                </motion.button>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
-      </div>
-    </section>
-  );
-};
-
-// Enhanced Features Section
-const FeaturesSection = () => {
   const features = [
     {
       icon: Eye,
-      title: "Computer Vision AI",
-      description: "Advanced visual perception that can see and understand any screen interface, just like human vision."
+      title: "Computer Vision",
+      description: "AI that sees and understands any interface, just like a human would."
     },
     {
       icon: MousePointer,
-      title: "Autonomous Control",
-      description: "Our agents can click, drag, scroll, and navigate any application with pixel-perfect precision."
+      title: "Precise Control",
+      description: "Click, drag, type, and navigate with pixel-perfect accuracy."
     },
     {
-      icon: Keyboard,
-      title: "Intelligent Input",
-      description: "Smart text input and form completion that adapts to any website or application context."
-    },
-    {
-      icon: Bot,
-      title: "Self-Learning Agents",
-      description: "AI agents that learn from interactions and continuously improve their performance over time."
+      icon: Brain,
+      title: "Intelligent Agents",
+      description: "Self-learning AI that improves with every interaction."
     },
     {
       icon: Layers,
-      title: "Multi-App Orchestration",
-      description: "Seamlessly coordinate actions across multiple applications and platforms simultaneously."
+      title: "Multi-App Workflows",
+      description: "Orchestrate complex tasks across multiple applications seamlessly."
     },
     {
-      icon: Activity,
-      title: "Real-Time Monitoring",
-      description: "Live tracking and feedback of agent actions with detailed execution logs and analytics."
+      icon: Shield,
+      title: "Enterprise Security",
+      description: "Bank-level encryption and compliance for your peace of mind."
+    },
+    {
+      icon: Zap,
+      title: "Lightning Fast",
+      description: "Execute tasks 10x faster than manual processes."
     }
   ];
 
   return (
-    <section className="py-20 bg-slate-900">
+    <section ref={sectionRef} className="py-24 relative">
       <div className="max-w-7xl mx-auto px-6">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-            Revolutionary Computer Use Technology
-          </h2>
-          <p className="text-xl text-gray-400 max-w-3xl mx-auto">
-            Experience the future of automation with AI agents that can see, understand, and interact with any digital interface
-          </p>
-        </motion.div>
-        
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-          variants={staggerChildren}
-          initial="initial"
-          whileInView="animate"
-          viewport={{ once: true }}
-        >
-          {features.map((feature, index) => (
-            <motion.div
-              key={feature.title}
-              className="text-center group"
-              variants={fadeInUp}
-              whileHover={{ scale: 1.05, y: -5 }}
-            >
-              <motion.div 
-                className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:shadow-2xl group-hover:shadow-blue-500/25 transition-all duration-300"
-                whileHover={{ 
-                  rotate: [0, -10, 10, -10, 0],
-                  transition: { duration: 0.5 }
-                }}
-              >
-                <feature.icon className="w-8 h-8 text-white" />
-              </motion.div>
-              <h3 className="text-xl font-semibold text-white mb-4 group-hover:text-blue-400 transition-colors">
-                {feature.title}
-              </h3>
-              <p className="text-gray-400 leading-relaxed">
-                {feature.description}
-              </p>
-            </motion.div>
-          ))}
-        </motion.div>
-      </div>
-    </section>
-  );
-};
-
-// Enhanced CTA Section
-const CTASection = () => {
-  return (
-    <section className="py-20 bg-gradient-to-br from-blue-900 to-purple-900 relative overflow-hidden">
-      <div className="absolute inset-0 bg-black/20" />
-      
-      {/* Animated Background Elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <motion.div
-          className="absolute top-10 left-10 text-blue-400 opacity-20"
-          animate={{
-            y: [0, -30, 0],
-            rotate: [0, 360, 0],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-        >
-          <Cpu className="w-20 h-20" />
-        </motion.div>
-        <motion.div
-          className="absolute bottom-10 right-10 text-purple-400 opacity-20"
-          animate={{
-            y: [0, 30, 0],
-            rotate: [0, -360, 0],
-          }}
-          transition={{
-            duration: 10,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 2
-          }}
-        >
-          <Network className="w-16 h-16" />
-        </motion.div>
-      </div>
-      
-      <div className="relative z-10 max-w-4xl mx-auto px-6 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-        >
-          <BlurText
-            text="Ready to build your AI workforce?"
-            delay={100}
-            animateBy="words"
-            direction="top"
-            className="text-4xl md:text-6xl font-bold text-white mb-6"
-          />
+        <div className="text-center mb-16">
+          <motion.h2
+            className="feature-header text-4xl md:text-5xl font-bold text-white mb-4"
+          >
+            Built for the Future of Work
+          </motion.h2>
           <motion.p
-            className="text-xl text-gray-300 mb-12 max-w-2xl mx-auto"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            viewport={{ once: true }}
+            className="feature-header text-xl text-gray-400 max-w-3xl mx-auto"
           >
-            See how Oven AI can transform your business.
+            Revolutionary technology that transforms how businesses operate
           </motion.p>
-          
-          <motion.div
-            className="flex flex-col sm:flex-row gap-4 justify-center items-center"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-            viewport={{ once: true }}
-          >
-            <motion.a
-              href="https://app.useoven.com"
-              className="inline-flex items-center space-x-3 bg-white text-gray-900 px-8 py-4 rounded-lg font-semibold text-lg hover:bg-gray-100 transition-colors duration-200"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <span>Get Started for Free</span>
-              <ChevronRight className="w-5 h-5" />
-            </motion.a>
-            
-            <motion.button
-              className="inline-flex items-center space-x-3 bg-transparent border-2 border-white text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-white hover:text-gray-900 transition-colors duration-200"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <Play className="w-5 h-5" />
-              <span>Watch Demo</span>
-            </motion.button>
-          </motion.div>
-        </motion.div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {features.map((feature, index) => (
+            <FeatureCard
+              key={feature.title}
+              {...feature}
+              delay={index * 0.1}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );
 };
 
-// Footer Component
-const Footer = () => {
+// Enhanced Premium CTA Section
+const PremiumCTA = () => {
+  const ctaRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: ctaRef,
+    offset: ["start end", "end start"]
+  });
+  
+  const y = useTransform(scrollYProgress, [0, 1], [0, -50]);
+
+  useEffect(() => {
+    const element = ctaRef.current;
+    if (!element) return;
+
+    gsap.fromTo(element.querySelectorAll('.cta-content'), 
+      { 
+        opacity: 0, 
+        y: 50 
+      },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.8,
+        stagger: 0.2,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: element,
+          start: "top 80%",
+          end: "bottom 20%",
+          toggleActions: "play none none reverse"
+        }
+      }
+    );
+  }, []);
+
   return (
-    <footer className="bg-black py-12 border-t border-slate-800">
+    <section ref={ctaRef} className="py-24 relative">
+      <div className="absolute inset-0 bg-gradient-to-br from-purple-900/20 to-blue-900/20"></div>
+      <motion.div className="relative z-10 max-w-4xl mx-auto px-6 text-center" style={{ y }}>
+        <motion.h2
+          className="cta-content text-4xl md:text-5xl font-bold text-white mb-6"
+        >
+          Ready to Transform Your Business?
+        </motion.h2>
+        <motion.p
+          className="cta-content text-xl text-gray-400 mb-12"
+        >
+          Join thousands of teams already using Oven AI to scale their operations
+        </motion.p>
+        <motion.div
+          className="cta-content flex flex-col sm:flex-row items-center justify-center gap-4"
+        >
+          <Pointer>
+            <MagneticButton className="group px-8 py-4 bg-white text-gray-900 font-medium rounded-xl hover:shadow-2xl hover:shadow-white/20 transition-all duration-300 flex items-center space-x-2">
+              <a href="https://app.useoven.com" target="_blank" rel="noopener noreferrer" className="flex items-center space-x-2">
+              <span>Get Started Free</span>
+              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </a>
+            </MagneticButton>
+          </Pointer>
+          <Pointer>
+            <MagneticButton className="px-8 py-4 bg-white/5 backdrop-blur-sm border border-white/10 text-white font-medium rounded-xl hover:bg-white/10 transition-all duration-300">
+              Schedule Demo
+            </MagneticButton>
+          </Pointer>
+        </motion.div>
+      </motion.div>
+    </section>
+  );
+};
+
+// Enhanced Premium Footer
+const PremiumFooter = () => {
+  return (
+    <footer className="py-12 border-t border-white/10">
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col md:flex-row justify-between items-center">
-          <div className="flex items-center space-x-2 mb-6 md:mb-0">
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-white" />
+          <div className="flex items-center space-x-3 mb-6 md:mb-0">
+            <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-blue-600 rounded-lg flex items-center justify-center">
+              <Sparkles className="w-4 h-4 text-white" />
             </div>
-            <span className="text-xl font-bold text-white">Oven AI</span>
+            <span className="text-white font-semibold">Oven AI</span>
           </div>
-          
-          <div className="flex items-center space-x-8 text-gray-400">
+          <div className="flex items-center space-x-6 text-sm text-gray-400">
             <a href="#" className="hover:text-white transition-colors">Privacy</a>
             <a href="#" className="hover:text-white transition-colors">Terms</a>
-            <a href="#" className="hover:text-white transition-colors">Support</a>
-            <a href="#" className="hover:text-white transition-colors">Docs</a>
+            <a href="#" className="hover:text-white transition-colors">Contact</a>
           </div>
         </div>
-        
-        <div className="mt-8 pt-8 border-t border-slate-800 text-center text-gray-400">
-          <p>&copy; 2025 Oven AI. All rights reserved.</p>
+        <div className="mt-8 text-center text-sm text-gray-500">
+          © 2025 Oven AI. All rights reserved.
         </div>
       </div>
     </footer>
   );
 };
 
-// Main Landing Page Component
-const OvenLandingPage = () => {
+// Main Enhanced Component
+const PremiumLandingPage = () => {
   return (
-    <div className="min-h-screen bg-black">
-      <Header />
-      <HeroSection />
-      <SolutionSection />
-      <AIEmployeesSection />
-      <WorkflowCards />
-      <AppIntegrations />
-      <WhyOvenAISection />
-      <CTASection />
-      <Footer />
+    <LenisProvider>
+      <div className="min-h-screen bg-black text-white">
+        <ScrollProgress />
+      <PremiumNavbar />
+      <PremiumHero />
+      <InteractiveChatbox />
+      <PremiumFeatures />
+      <PremiumCTA />
+      <PremiumFooter />
     </div>
+    </LenisProvider>
   );
 };
 
-export default OvenLandingPage;
+export default PremiumLandingPage;

@@ -1,7 +1,7 @@
 import React from "react";
 import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import PremiumLandingPage from "./components-premium.js";
+import PremiumLandingPage from "./components.js";
 
 function App() {
   return (
