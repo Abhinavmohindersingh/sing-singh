@@ -791,229 +791,6 @@ const PremiumHero = () => {
   );
 };
 
-// Custom Cursor Component
-const CustomCursor = () => {
-  const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
-  const [isPointer, setIsPointer] = useState(false);
-  const [isClicking, setIsClicking] = useState(false);
-  const [cursorVariant, setCursorVariant] = useState('default');
-  
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      setCursorPos({ x: e.clientX, y: e.clientY });
-    };
-    
-    const handleMouseDown = () => setIsClicking(true);
-    const handleMouseUp = () => setIsClicking(false);
-    
-    const handleMouseOver = (e) => {
-      const target = e.target;
-      const isInteractive = 
-        target.tagName === 'BUTTON' ||
-        target.tagName === 'A' ||
-        target.tagName === 'INPUT' ||
-        target.closest('button') ||
-        target.closest('a') ||
-        window.getComputedStyle(target).cursor === 'pointer';
-      
-      setIsPointer(isInteractive);
-      
-      // Check for specific elements to apply special cursor styles
-      if (target.closest('.gradient-button')) {
-        setCursorVariant('gradient');
-      } else if (target.closest('.tool-example')) {
-        setCursorVariant('tool');
-      } else if (target.closest('.glass-input')) {
-        setCursorVariant('text');
-      } else if (target.closest('.hero-section')) {
-        setCursorVariant('hero');
-      } else if (target.closest('.chat-section')) {
-        setCursorVariant('chat');
-      } else if (target.closest('.features-section')) {
-        setCursorVariant('features');
-      } else if (target.closest('.cta-section')) {
-        setCursorVariant('cta');
-      } else if (target.closest('.footer-section')) {
-        setCursorVariant('footer');
-      } else {
-        setCursorVariant('default');
-      }
-    };
-    
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mousedown', handleMouseDown);
-    window.addEventListener('mouseup', handleMouseUp);
-    window.addEventListener('mouseover', handleMouseOver);
-    
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mousedown', handleMouseDown);
-      window.removeEventListener('mouseup', handleMouseUp);
-      window.removeEventListener('mouseover', handleMouseOver);
-    };
-  }, []);
-  
-  return (
-    <>
-      {/* Custom Pointer Cursor */}
-      <motion.div
-        className="fixed pointer-events-none z-[100]"
-        animate={{
-          x: cursorPos.x,
-          y: cursorPos.y,
-          scale: isClicking ? 0.9 : 1,
-          rotate: isPointer ? -5 : 0,
-        }}
-        transition={{
-          type: "spring",
-          stiffness: 800,
-          damping: 30,
-          mass: 0.2,
-        }}
-      >
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          style={{ 
-            transform: 'translate(-2px, -2px)',
-            filter: cursorVariant === 'gradient' ? 'drop-shadow(0 0 6px rgba(147, 51, 234, 0.5))' :
-                    cursorVariant === 'tool' ? 'drop-shadow(0 0 6px rgba(34, 197, 94, 0.5))' :
-                    cursorVariant === 'hero' ? 'drop-shadow(0 0 6px rgba(168, 85, 247, 0.5))' :
-                    cursorVariant === 'chat' ? 'drop-shadow(0 0 6px rgba(34, 211, 238, 0.5))' :
-                    cursorVariant === 'features' ? 'drop-shadow(0 0 6px rgba(16, 185, 129, 0.5))' :
-                    cursorVariant === 'cta' ? 'drop-shadow(0 0 6px rgba(236, 72, 153, 0.5))' :
-                    cursorVariant === 'footer' ? 'drop-shadow(0 0 6px rgba(107, 114, 128, 0.5))' :
-                    'drop-shadow(0 0 4px rgba(0, 0, 0, 0.3))'
-          }}
-        >
-          <defs>
-            <linearGradient id="pointer-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={
-                cursorVariant === 'gradient' ? '#9333ea' :
-                cursorVariant === 'tool' ? '#22c55e' :
-                cursorVariant === 'text' ? '#3b82f6' :
-                cursorVariant === 'hero' ? '#a855f7' :
-                cursorVariant === 'chat' ? '#22d3ee' :
-                cursorVariant === 'features' ? '#10b981' :
-                cursorVariant === 'cta' ? '#ec4899' :
-                cursorVariant === 'footer' ? '#6b7280' :
-                '#ffffff'
-              } />
-              <stop offset="100%" stopColor={
-                cursorVariant === 'gradient' ? '#3b82f6' :
-                cursorVariant === 'tool' ? '#10b981' :
-                cursorVariant === 'text' ? '#06b6d4' :
-                cursorVariant === 'hero' ? '#6366f1' :
-                cursorVariant === 'chat' ? '#0ea5e9' :
-                cursorVariant === 'features' ? '#34d399' :
-                cursorVariant === 'cta' ? '#f97316' :
-                cursorVariant === 'footer' ? '#4b5563' :
-                '#e5e5e5'
-              } />
-            </linearGradient>
-            <linearGradient id="pointer-gradient-dark" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={
-                cursorVariant === 'gradient' ? '#7c3aed' :
-                cursorVariant === 'tool' ? '#16a34a' :
-                cursorVariant === 'text' ? '#2563eb' :
-                cursorVariant === 'hero' ? '#6366f1' :
-                cursorVariant === 'chat' ? '#0ea5e9' :
-                cursorVariant === 'features' ? '#34d399' :
-                cursorVariant === 'cta' ? '#f97316' :
-                cursorVariant === 'footer' ? '#4b5563' :
-                '#a3a3a3'
-              } />
-              <stop offset="100%" stopColor={
-                cursorVariant === 'gradient' ? '#2563eb' :
-                cursorVariant === 'tool' ? '#059669' :
-                cursorVariant === 'text' ? '#0891b2' :
-                cursorVariant === 'hero' ? '#6366f1' :
-                cursorVariant === 'chat' ? '#0ea5e9' :
-                cursorVariant === 'features' ? '#34d399' :
-                cursorVariant === 'cta' ? '#f97316' :
-                cursorVariant === 'footer' ? '#4b5563' :
-                '#737373'
-              } />
-            </linearGradient>
-          </defs>
-          
-          {/* Pointer Shape */}
-          <path
-            d="M5.5 3.5L19 12L12 14L8.5 20.5L5.5 3.5Z"
-            fill="url(#pointer-gradient)"
-            stroke="url(#pointer-gradient-dark)"
-            strokeWidth="1"
-            strokeLinejoin="round"
-            opacity={isPointer ? 1 : 0.9}
-          />
-          
-          {/* Inner highlight for depth */}
-          <path
-            d="M7 5L15 11L11 12.5L9 16L7 5Z"
-            fill="white"
-            opacity={0.3}
-          />
-        </svg>
-        
-        {/* Click ripple effect */}
-        <motion.div
-          className="absolute top-4 left-4"
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{
-            scale: isClicking ? [0, 2.5] : 0,
-            opacity: isClicking ? [0.5, 0] : 0,
-          }}
-          transition={{ duration: 0.4 }}
-        >
-          <div className={`w-3 h-3 rounded-full ${
-            cursorVariant === 'gradient' ? 'bg-purple-400' :
-            cursorVariant === 'tool' ? 'bg-green-400' :
-            cursorVariant === 'text' ? 'bg-blue-400' :
-            cursorVariant === 'hero' ? 'bg-indigo-400' :
-            cursorVariant === 'chat' ? 'bg-sky-400' :
-            cursorVariant === 'features' ? 'bg-emerald-400' :
-            cursorVariant === 'cta' ? 'bg-orange-400' :
-            cursorVariant === 'footer' ? 'bg-gray-400' :
-            'bg-white'
-          }`} />
-        </motion.div>
-      </motion.div>
-      
-      {/* Trailing effect for movement */}
-      <motion.div
-        className="fixed pointer-events-none z-[99]"
-        animate={{
-          x: cursorPos.x,
-          y: cursorPos.y,
-        }}
-        transition={{
-          type: "spring",
-          stiffness: 200,
-          damping: 20,
-          mass: 0.5,
-        }}
-      >
-        <div 
-          className={`w-1 h-1 rounded-full opacity-30 ${
-            cursorVariant === 'gradient' ? 'bg-purple-400' :
-            cursorVariant === 'tool' ? 'bg-green-400' :
-            cursorVariant === 'text' ? 'bg-blue-400' :
-            cursorVariant === 'hero' ? 'bg-indigo-400' :
-            cursorVariant === 'chat' ? 'bg-sky-400' :
-            cursorVariant === 'features' ? 'bg-emerald-400' :
-            cursorVariant === 'cta' ? 'bg-orange-400' :
-            cursorVariant === 'footer' ? 'bg-gray-400' :
-            'bg-white'
-          }`}
-          style={{ transform: 'translate(8px, 8px)' }}
-        />
-      </motion.div>
-    </>
-  );
-};
-
 // Interactive Chatbox Section
 const InteractiveChatbox = () => {
   const [inputValue, setInputValue] = useState("");
@@ -1189,10 +966,8 @@ const InteractiveChatbox = () => {
             />
             {/* Input Form */}
             <form onSubmit={handleSubmit} className="relative">
-              <motion.div 
+              <div 
                 className="relative"
-                whileHover={{ scale: 1.01 }}
-                transition={{ duration: 0.2 }}
               >
                 <input
                   ref={inputRef}
@@ -1203,17 +978,14 @@ const InteractiveChatbox = () => {
                   className="glass-input w-full px-6 py-4 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-white/30 transition-all duration-300 pr-16"
                   disabled={isTyping}
                 />
-                <motion.button
+                <button
                   type="submit"
                   className="absolute right-2 top-1/2 -translate-y-1/2 p-3 bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg text-white hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-300 disabled:opacity-50 hover:brightness-110"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 25 }}
                   disabled={!inputValue.trim() || isTyping}
                 >
                   <Send className="w-4 h-4" />
-                </motion.button>
-              </motion.div>
+                </button>
+              </div>
             </form>
 
             {/* Example Prompts */}
@@ -1655,9 +1427,8 @@ const PremiumFooter = () => {
 const PremiumLandingPage = () => {
   return (
     <LenisProvider>
-      <div className="min-h-screen bg-black text-white cursor-none">
+      <div className="min-h-screen bg-black text-white">
         <ScrollProgress />
-        <CustomCursor />
         <PremiumNavbar />
         <PremiumHero />
         <InteractiveChatbox />
