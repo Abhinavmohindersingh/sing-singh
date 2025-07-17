@@ -866,9 +866,9 @@ const CustomCursor = () => {
         }}
         transition={{
           type: "spring",
-          stiffness: 400,
-          damping: 25,
-          mass: 0.5,
+          stiffness: 800,
+          damping: 30,
+          mass: 0.2,
         }}
       >
         <svg
@@ -990,9 +990,9 @@ const CustomCursor = () => {
         }}
         transition={{
           type: "spring",
-          stiffness: 150,
-          damping: 25,
-          mass: 1,
+          stiffness: 200,
+          damping: 20,
+          mass: 0.5,
         }}
       >
         <div 
