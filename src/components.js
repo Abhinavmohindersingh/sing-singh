@@ -44,146 +44,6 @@ import {
 // Register GSAP plugins
 gsap.registerPlugin(ScrollTrigger);
 
-// Enhanced MagicUI Pointer Component
-const Pointer = ({ children, className = "", variant = "default", ...props }) => {
-  const ref = useRef(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [isVisible, setIsVisible] = useState(false);
-  const [isHovering, setIsHovering] = useState(false);
-
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      setPosition({ x: e.clientX, y: e.clientY });
-    };
-
-    const handleMouseEnter = (e) => {
-      setIsVisible(true);
-      setIsHovering(true);
-    };
-
-    const handleMouseLeave = (e) => {
-      setIsVisible(false);
-      setIsHovering(false);
-    };
-
-    const element = ref.current;
-    if (element) {
-      element.addEventListener('mouseenter', handleMouseEnter);
-      element.addEventListener('mouseleave', handleMouseLeave);
-    }
-
-    // Only add global mouse move when hovering
-    if (isHovering) {
-      document.addEventListener('mousemove', handleMouseMove);
-    }
-
-    return () => {
-      if (element) {
-        element.removeEventListener('mouseenter', handleMouseEnter);
-        element.removeEventListener('mouseleave', handleMouseLeave);
-      }
-      document.removeEventListener('mousemove', handleMouseMove);
-    };
-  }, [isHovering]);
-
-  const getPointerStyle = () => {
-    switch (variant) {
-      case "button":
-        return {
-          bg: "bg-gradient-to-br from-purple-500 to-blue-500",
-          size: "w-10 h-10",
-          shadow: "shadow-lg shadow-purple-500/30",
-          pulse: true
-        };
-      case "link":
-        return {
-          bg: "bg-gradient-to-br from-blue-500 to-cyan-500",
-          size: "w-8 h-8",
-          shadow: "shadow-md shadow-blue-500/25",
-          pulse: false
-        };
-      default:
-        return {
-          bg: "bg-gradient-to-br from-purple-600 to-blue-600",
-          size: "w-8 h-8",
-          shadow: "shadow-lg shadow-purple-500/25",
-          pulse: false
-        };
-    }
-  };
-
-  const pointerStyle = getPointerStyle();
-
-  return (
-    <>
-      <div ref={ref} className={className} {...props}>
-        {children}
-      </div>
-      <AnimatePresence>
-        {isVisible && (
-          <motion.div
-            className="fixed z-[100] pointer-events-none"
-            style={{
-              left: position.x,
-              top: position.y,
-              transform: 'translate(-50%, -50%)'
-            }}
-            initial={{ scale: 0, opacity: 0, rotate: -10 }}
-            animate={{ 
-              scale: 1, 
-              opacity: 1, 
-              rotate: 0,
-              ...(pointerStyle.pulse && {
-                scale: [1, 1.1, 1],
-                transition: { duration: 2, repeat: Infinity }
-              })
-            }}
-            exit={{ scale: 0, opacity: 0, rotate: 10 }}
-            transition={{ 
-              type: "spring", 
-              stiffness: 400, 
-              damping: 25,
-              duration: 0.3 
-            }}
-          >
-            <div className={`${pointerStyle.size} ${pointerStyle.bg} ${pointerStyle.shadow} rounded-full flex items-center justify-center relative overflow-hidden`}>
-              {/* Inner dot */}
-              <div className="w-2 h-2 bg-white rounded-full z-10" />
-              
-              {/* Animated ring */}
-              <motion.div
-                className="absolute inset-0 border-2 border-white/30 rounded-full"
-                animate={{
-                  scale: [1, 1.5, 1],
-                  opacity: [0.5, 0, 0.5],
-                }}
-                transition={{
-                  duration: 2,
-                  repeat: Infinity,
-                  ease: "easeInOut"
-                }}
-              />
-              
-              {/* Shimmer effect */}
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent rounded-full"
-                animate={{
-                  x: ['-100%', '100%']
-                }}
-                transition={{
-                  duration: 1.5,
-                  repeat: Infinity,
-                  ease: "easeInOut"
-                }}
-              />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
-  );
-};
-
 // Enhanced Lenis Provider Component
 const LenisProvider = ({ children }) => {
   const lenisRef = useRef();
@@ -617,32 +477,29 @@ const PremiumNavbar = () => {
         >
           <div className="flex items-center justify-between">
             {/* Logo */}
-            <Pointer variant="link">
-              <MagneticButton className="flex items-center space-x-3">
-                <div className="relative">
-                  <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-blue-600 rounded-lg flex items-center justify-center">
-                    <Sparkles className="w-4 h-4 text-white" />
-                  </div>
-                  <div className="absolute -inset-1 bg-gradient-to-br from-purple-600 to-blue-600 rounded-lg blur opacity-30"></div>
+            <MagneticButton className="flex items-center space-x-3">
+              <div className="relative">
+                <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-blue-600 rounded-lg flex items-center justify-center">
+                  <Sparkles className="w-4 h-4 text-white" />
                 </div>
-                <span className="text-white font-semibold text-lg">Oven AI</span>
-              </MagneticButton>
-            </Pointer>
+                <div className="absolute -inset-1 bg-gradient-to-br from-purple-600 to-blue-600 rounded-lg blur opacity-30"></div>
+              </div>
+              <span className="text-white font-semibold text-lg">Oven AI</span>
+            </MagneticButton>
 
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-1">
               {['Features', 'Pricing', 'Docs', 'Blog', 'Company'].map((item) => (
-                <Pointer key={item} variant="link">
-                  <motion.a
-                    href={`#${item.toLowerCase()}`}
-                    className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white rounded-lg hover:bg-white/10 transition-all duration-200 relative overflow-hidden group"
-                    whileHover={{ y: -1 }}
-                    whileTap={{ scale: 0.98 }}
-                  >
-                    <span className="relative z-10">{item}</span>
-                    <div className="absolute inset-0 bg-gradient-to-r from-purple-600/20 to-blue-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                  </motion.a>
-                </Pointer>
+                <motion.a
+                  key={item}
+                  href={`#${item.toLowerCase()}`}
+                  className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white rounded-lg hover:bg-white/10 transition-all duration-200 relative overflow-hidden group"
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <span className="relative z-10">{item}</span>
+                  <div className="absolute inset-0 bg-gradient-to-r from-purple-600/20 to-blue-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                </motion.a>
               ))}
             </div>
 
@@ -770,7 +627,7 @@ const PremiumHero = () => {
   }, []);
 
   return (
-    <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden hero-section">
       {/* Premium Background */}
       <div className="absolute inset-0 bg-black">
         <div className="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-transparent to-blue-900/20"></div>
@@ -885,20 +742,16 @@ const PremiumHero = () => {
           transition={{ duration: 0.5, delay: 0.9 }}
           className="flex flex-col sm:flex-row items-center justify-center gap-4"
         >
-            <Pointer>
-              <MagneticButton className="gradient-button group px-8 py-4 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-medium rounded-xl hover:shadow-2xl hover:shadow-purple-500/20 transition-all duration-300 flex items-center space-x-2">
-                <a href="https://app.useoven.com" target="_blank" rel="noopener noreferrer" className="flex items-center space-x-2">
-              <span>Start Building</span>
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </a>
-              </MagneticButton>
-            </Pointer>
-            <Pointer>
-              <MagneticButton className="px-8 py-4 bg-white/5 backdrop-blur-sm border border-white/10 text-white font-medium rounded-xl hover:bg-white/10 transition-all duration-300 flex items-center space-x-2">
-              <Play className="w-5 h-5" />
-              <span>Watch Demo</span>
-              </MagneticButton>
-            </Pointer>
+            <MagneticButton className="gradient-button group px-8 py-4 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-medium rounded-xl hover:shadow-2xl hover:shadow-purple-500/20 transition-all duration-300 flex items-center space-x-2">
+              <a href="https://app.useoven.com" target="_blank" rel="noopener noreferrer" className="flex items-center space-x-2">
+            <span>Start Building</span>
+            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </a>
+            </MagneticButton>
+            <MagneticButton className="px-8 py-4 bg-white/5 backdrop-blur-sm border border-white/10 text-white font-medium rounded-xl hover:bg-white/10 transition-all duration-300 flex items-center space-x-2">
+            <Play className="w-5 h-5" />
+            <span>Watch Demo</span>
+            </MagneticButton>
         </motion.div>
 
         {/* Social Proof */}
@@ -972,6 +825,16 @@ const CustomCursor = () => {
         setCursorVariant('tool');
       } else if (target.closest('.glass-input')) {
         setCursorVariant('text');
+      } else if (target.closest('.hero-section')) {
+        setCursorVariant('hero');
+      } else if (target.closest('.chat-section')) {
+        setCursorVariant('chat');
+      } else if (target.closest('.features-section')) {
+        setCursorVariant('features');
+      } else if (target.closest('.cta-section')) {
+        setCursorVariant('cta');
+      } else if (target.closest('.footer-section')) {
+        setCursorVariant('footer');
       } else {
         setCursorVariant('default');
       }
@@ -1017,6 +880,11 @@ const CustomCursor = () => {
             transform: 'translate(-2px, -2px)',
             filter: cursorVariant === 'gradient' ? 'drop-shadow(0 0 6px rgba(147, 51, 234, 0.5))' :
                     cursorVariant === 'tool' ? 'drop-shadow(0 0 6px rgba(34, 197, 94, 0.5))' :
+                    cursorVariant === 'hero' ? 'drop-shadow(0 0 6px rgba(168, 85, 247, 0.5))' :
+                    cursorVariant === 'chat' ? 'drop-shadow(0 0 6px rgba(34, 211, 238, 0.5))' :
+                    cursorVariant === 'features' ? 'drop-shadow(0 0 6px rgba(16, 185, 129, 0.5))' :
+                    cursorVariant === 'cta' ? 'drop-shadow(0 0 6px rgba(236, 72, 153, 0.5))' :
+                    cursorVariant === 'footer' ? 'drop-shadow(0 0 6px rgba(107, 114, 128, 0.5))' :
                     'drop-shadow(0 0 4px rgba(0, 0, 0, 0.3))'
           }}
         >
@@ -1026,12 +894,22 @@ const CustomCursor = () => {
                 cursorVariant === 'gradient' ? '#9333ea' :
                 cursorVariant === 'tool' ? '#22c55e' :
                 cursorVariant === 'text' ? '#3b82f6' :
+                cursorVariant === 'hero' ? '#a855f7' :
+                cursorVariant === 'chat' ? '#22d3ee' :
+                cursorVariant === 'features' ? '#10b981' :
+                cursorVariant === 'cta' ? '#ec4899' :
+                cursorVariant === 'footer' ? '#6b7280' :
                 '#ffffff'
               } />
               <stop offset="100%" stopColor={
                 cursorVariant === 'gradient' ? '#3b82f6' :
                 cursorVariant === 'tool' ? '#10b981' :
                 cursorVariant === 'text' ? '#06b6d4' :
+                cursorVariant === 'hero' ? '#6366f1' :
+                cursorVariant === 'chat' ? '#0ea5e9' :
+                cursorVariant === 'features' ? '#34d399' :
+                cursorVariant === 'cta' ? '#f97316' :
+                cursorVariant === 'footer' ? '#4b5563' :
                 '#e5e5e5'
               } />
             </linearGradient>
@@ -1040,12 +918,22 @@ const CustomCursor = () => {
                 cursorVariant === 'gradient' ? '#7c3aed' :
                 cursorVariant === 'tool' ? '#16a34a' :
                 cursorVariant === 'text' ? '#2563eb' :
+                cursorVariant === 'hero' ? '#6366f1' :
+                cursorVariant === 'chat' ? '#0ea5e9' :
+                cursorVariant === 'features' ? '#34d399' :
+                cursorVariant === 'cta' ? '#f97316' :
+                cursorVariant === 'footer' ? '#4b5563' :
                 '#a3a3a3'
               } />
               <stop offset="100%" stopColor={
                 cursorVariant === 'gradient' ? '#2563eb' :
                 cursorVariant === 'tool' ? '#059669' :
                 cursorVariant === 'text' ? '#0891b2' :
+                cursorVariant === 'hero' ? '#6366f1' :
+                cursorVariant === 'chat' ? '#0ea5e9' :
+                cursorVariant === 'features' ? '#34d399' :
+                cursorVariant === 'cta' ? '#f97316' :
+                cursorVariant === 'footer' ? '#4b5563' :
                 '#737373'
               } />
             </linearGradient>
@@ -1083,6 +971,11 @@ const CustomCursor = () => {
             cursorVariant === 'gradient' ? 'bg-purple-400' :
             cursorVariant === 'tool' ? 'bg-green-400' :
             cursorVariant === 'text' ? 'bg-blue-400' :
+            cursorVariant === 'hero' ? 'bg-indigo-400' :
+            cursorVariant === 'chat' ? 'bg-sky-400' :
+            cursorVariant === 'features' ? 'bg-emerald-400' :
+            cursorVariant === 'cta' ? 'bg-orange-400' :
+            cursorVariant === 'footer' ? 'bg-gray-400' :
             'bg-white'
           }`} />
         </motion.div>
@@ -1107,6 +1000,11 @@ const CustomCursor = () => {
             cursorVariant === 'gradient' ? 'bg-purple-400' :
             cursorVariant === 'tool' ? 'bg-green-400' :
             cursorVariant === 'text' ? 'bg-blue-400' :
+            cursorVariant === 'hero' ? 'bg-indigo-400' :
+            cursorVariant === 'chat' ? 'bg-sky-400' :
+            cursorVariant === 'features' ? 'bg-emerald-400' :
+            cursorVariant === 'cta' ? 'bg-orange-400' :
+            cursorVariant === 'footer' ? 'bg-gray-400' :
             'bg-white'
           }`}
           style={{ transform: 'translate(8px, 8px)' }}
@@ -1202,7 +1100,7 @@ const InteractiveChatbox = () => {
   };
 
   return (
-    <section ref={sectionRef} className="py-24 relative overflow-hidden">
+    <section ref={sectionRef} className="py-24 relative overflow-hidden chat-section">
       {/* Background Effects */}
       <div className="absolute inset-0">
         <motion.div
@@ -1305,18 +1203,16 @@ const InteractiveChatbox = () => {
                   className="glass-input w-full px-6 py-4 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-white/30 transition-all duration-300 pr-16"
                   disabled={isTyping}
                 />
-                <Pointer>
-                  <motion.button
-                    type="submit"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-3 bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg text-white hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-300 disabled:opacity-50 hover:brightness-110"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                    disabled={!inputValue.trim() || isTyping}
-                  >
-                    <Send className="w-4 h-4" />
-                  </motion.button>
-                </Pointer>
+                <motion.button
+                  type="submit"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-3 bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg text-white hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-300 disabled:opacity-50 hover:brightness-110"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                  disabled={!inputValue.trim() || isTyping}
+                >
+                  <Send className="w-4 h-4" />
+                </motion.button>
               </motion.div>
             </form>
 
@@ -1524,11 +1420,9 @@ const FeatureCard = ({ icon: Icon, title, description, delay = 0 }) => {
     >
       <div className="absolute inset-0 bg-gradient-to-br from-purple-600/20 to-blue-600/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
       <div className="relative bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 hover:border-white/20 transition-all duration-300">
-        <Pointer>
-          <MagneticButton className="w-14 h-14 bg-gradient-to-br from-purple-600 to-blue-600 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+        <MagneticButton className="w-14 h-14 bg-gradient-to-br from-purple-600 to-blue-600 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
             <Icon className="w-7 h-7 text-white" />
           </MagneticButton>
-        </Pointer>
         <h3 className="text-xl font-semibold text-white mb-3">{title}</h3>
         <p className="text-gray-400 leading-relaxed">{description}</p>
       </div>
@@ -1599,7 +1493,7 @@ const PremiumFeatures = () => {
   ];
 
   return (
-    <section ref={sectionRef} className="py-24 relative">
+    <section ref={sectionRef} className="py-24 relative features-section">
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center mb-16">
           <motion.h2
@@ -1664,7 +1558,7 @@ const PremiumCTA = () => {
   }, []);
 
   return (
-    <section ref={ctaRef} className="py-24 relative">
+    <section ref={ctaRef} className="py-24 relative cta-section">
       <div className="absolute inset-0 bg-gradient-to-br from-purple-900/20 to-blue-900/20"></div>
       <motion.div className="relative z-10 max-w-4xl mx-auto px-6 text-center" style={{ y }}>
         <motion.h2
@@ -1680,19 +1574,15 @@ const PremiumCTA = () => {
         <motion.div
           className="cta-content flex flex-col sm:flex-row items-center justify-center gap-4"
         >
-          <Pointer>
-            <MagneticButton className="group px-8 py-4 bg-white text-gray-900 font-medium rounded-xl hover:shadow-2xl hover:shadow-white/20 transition-all duration-300 flex items-center space-x-2">
-              <a href="https://app.useoven.com" target="_blank" rel="noopener noreferrer" className="flex items-center space-x-2">
-              <span>Get Started Free</span>
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </a>
-            </MagneticButton>
-          </Pointer>
-          <Pointer>
-            <MagneticButton className="px-8 py-4 bg-white/5 backdrop-blur-sm border border-white/10 text-white font-medium rounded-xl hover:bg-white/10 transition-all duration-300">
-              Schedule Demo
-            </MagneticButton>
-          </Pointer>
+          <MagneticButton className="group px-8 py-4 bg-white text-gray-900 font-medium rounded-xl hover:shadow-2xl hover:shadow-white/20 transition-all duration-300 flex items-center space-x-2">
+            <a href="https://app.useoven.com" target="_blank" rel="noopener noreferrer" className="flex items-center space-x-2">
+            <span>Get Started Free</span>
+            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            </a>
+          </MagneticButton>
+          <MagneticButton className="px-8 py-4 bg-white/5 backdrop-blur-sm border border-white/10 text-white font-medium rounded-xl hover:bg-white/10 transition-all duration-300">
+            Schedule Demo
+          </MagneticButton>
         </motion.div>
       </motion.div>
     </section>
@@ -1702,23 +1592,59 @@ const PremiumCTA = () => {
 // Enhanced Premium Footer
 const PremiumFooter = () => {
   return (
-    <footer className="py-12 border-t border-white/10">
+    <footer className="py-16 border-t border-white/10 footer-section">
       <div className="max-w-7xl mx-auto px-6">
-        <div className="flex flex-col md:flex-row justify-between items-center">
-          <div className="flex items-center space-x-3 mb-6 md:mb-0">
-            <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-blue-600 rounded-lg flex items-center justify-center">
-              <Sparkles className="w-4 h-4 text-white" />
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+          {/* Logo and mission */}
+          <div className="md:col-span-1">
+            <div className="flex items-center space-x-3 mb-4">
+              <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-blue-600 rounded-lg flex items-center justify-center">
+                <Sparkles className="w-4 h-4 text-white" />
+              </div>
+              <span className="text-white font-semibold text-xl">Oven AI</span>
             </div>
-            <span className="text-white font-semibold">Oven AI</span>
+            <p className="text-gray-400 text-sm">Self-Evolving AI Agents to automate any task.</p>
           </div>
-          <div className="flex items-center space-x-6 text-sm text-gray-400">
-            <a href="#" className="hover:text-white transition-colors">Privacy</a>
-            <a href="#" className="hover:text-white transition-colors">Terms</a>
-            <a href="#" className="hover:text-white transition-colors">Contact</a>
+
+          {/* Links */}
+          <div className="md:col-span-3 grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div>
+              <h3 className="text-sm font-semibold text-white mb-4">Product</h3>
+              <ul className="space-y-3">
+                <li><a href="#" className="text-gray-400 hover:text-white text-sm transition">Features</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white text-sm transition">Pricing</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white text-sm transition">Integrations</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white text-sm transition">Changelog</a></li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-white mb-4">Company</h3>
+              <ul className="space-y-3">
+                <li><a href="#" className="text-gray-400 hover:text-white text-sm transition">About Us</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white text-sm transition">Blog</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white text-sm transition">Careers</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white text-sm transition">Contact</a></li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-white mb-4">Resources</h3>
+              <ul className="space-y-3">
+                <li><a href="#" className="text-gray-400 hover:text-white text-sm transition">Documentation</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white text-sm transition">API Status</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white text-sm transition">Security</a></li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-white mb-4">Legal</h3>
+              <ul className="space-y-3">
+                <li><a href="#" className="text-gray-400 hover:text-white text-sm transition">Privacy Policy</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white text-sm transition">Terms of Service</a></li>
+              </ul>
+            </div>
           </div>
         </div>
-        <div className="mt-8 text-center text-sm text-gray-500">
-          © 2025 Oven AI. All rights reserved.
+        <div className="mt-12 pt-8 border-t border-white/10 text-center text-sm text-gray-500">
+          © {new Date().getFullYear()} Oven AI. All rights reserved.
         </div>
       </div>
     </footer>
@@ -1729,15 +1655,16 @@ const PremiumFooter = () => {
 const PremiumLandingPage = () => {
   return (
     <LenisProvider>
-      <div className="min-h-screen bg-black text-white">
+      <div className="min-h-screen bg-black text-white cursor-none">
         <ScrollProgress />
-      <PremiumNavbar />
-      <PremiumHero />
-      <InteractiveChatbox />
-      <PremiumFeatures />
-      <PremiumCTA />
-      <PremiumFooter />
-    </div>
+        <CustomCursor />
+        <PremiumNavbar />
+        <PremiumHero />
+        <InteractiveChatbox />
+        <PremiumFeatures />
+        <PremiumCTA />
+        <PremiumFooter />
+      </div>
     </LenisProvider>
   );
 };
