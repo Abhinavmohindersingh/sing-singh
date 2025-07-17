@@ -7,6 +7,7 @@ import { ReactLenis, useLenis } from 'lenis/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import 'lenis/dist/lenis.css';
+import OvenAILogo from './assets/OvenAI.png';
 import { 
   ChevronRight,
   Sparkles,
@@ -479,10 +480,10 @@ const PremiumNavbar = () => {
             {/* Logo */}
             <MagneticButton className="flex items-center space-x-3">
               <div className="relative">
-                <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-blue-600 rounded-lg flex items-center justify-center">
-                  <Sparkles className="w-4 h-4 text-white" />
+                <div className="w-8 h-8 bg-gradient-to-br from-gray-900 to-black rounded-lg flex items-center justify-center">
+                  <img src={OvenAILogo} alt="Oven AI Logo" className="w-6 h-6" />
                 </div>
-                <div className="absolute -inset-1 bg-gradient-to-br from-purple-600 to-blue-600 rounded-lg blur opacity-30"></div>
+                <div className="absolute -inset-1 bg-gradient-to-br from-gray-900 to-black rounded-lg blur opacity-30"></div>
               </div>
               <span className="text-white font-semibold text-lg">Oven AI</span>
             </MagneticButton>
@@ -529,8 +530,6 @@ const PremiumNavbar = () => {
             </MagneticButton>
           </div>
         </motion.nav>
-
-        {/* Enhanced Mobile Menu */}
         <AnimatePresence>
           {isMobileMenuOpen && (
             <motion.div
@@ -539,8 +538,8 @@ const PremiumNavbar = () => {
               exit={{ opacity: 0, height: 0, y: -20 }}
               transition={{ duration: 0.3, ease: "easeOut" }}
               className={`md:hidden mt-4 ${
-                isScrolled 
-                  ? "max-w-4xl mx-auto px-6" 
+                isScrolled
+                  ? "max-w-4xl mx-auto px-6"
                   : "max-w-7xl mx-auto px-6"
               }`}
             >
@@ -548,24 +547,24 @@ const PremiumNavbar = () => {
                 <div className="space-y-4">
                   {['Features', 'Pricing', 'Docs', 'Blog', 'Company'].map((item, index) => (
                     <motion.a
-                    key={item}
-                    href={`#${item.toLowerCase()}`}
+                      key={item}
+                      href={`#${item.toLowerCase()}`}
                       className="block px-4 py-3 text-gray-300 hover:text-white hover:bg-white/10 rounded-lg transition-all duration-200"
-                    onClick={() => setIsMobileMenuOpen(false)}
+                      onClick={() => setIsMobileMenuOpen(false)}
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: index * 0.1 }}
-                  >
-                    {item}
+                    >
+                      {item}
                     </motion.a>
-                ))}
+                  ))}
                   <div className="pt-4 space-y-3 border-t border-white/10">
                     <button className="w-full px-4 py-3 text-gray-300 hover:text-white hover:bg-white/10 rounded-lg transition-all duration-200">
-                    Sign in
-                  </button>
+                      Sign in
+                    </button>
                     <button className="w-full px-4 py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-lg hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-300">
-                    Try for free
-                  </button>
+                      Try for free
+                    </button>
                   </div>
                 </div>
               </div>
@@ -1370,8 +1369,8 @@ const PremiumFooter = () => {
           {/* Logo and mission */}
           <div className="md:col-span-1">
             <div className="flex items-center space-x-3 mb-4">
-              <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-blue-600 rounded-lg flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-white" />
+              <div className="w-8 h-8 bg-gradient-to-br from-gray-900 to-black rounded-lg flex items-center justify-center">
+                <img src={OvenAILogo} alt="Oven AI Logo" className="w-6 h-6" />
               </div>
               <span className="text-white font-semibold text-xl">Oven AI</span>
             </div>
