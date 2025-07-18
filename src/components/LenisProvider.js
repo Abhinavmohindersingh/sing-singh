@@ -31,14 +31,14 @@ const LenisProvider = ({ children }) => {
       ref={lenisRef}
       root
       options={{
-        lerp: 0.1,
-        duration: 1.2,
+        lerp: 1,
+        duration: 0,
         orientation: 'vertical',
         gestureOrientation: 'vertical',
-        smoothWheel: true,
+        smoothWheel: false,
         wheelMultiplier: 1,
         touchMultiplier: 2,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        easing: (t) => t,
         autoRaf: false,
       }}
     >

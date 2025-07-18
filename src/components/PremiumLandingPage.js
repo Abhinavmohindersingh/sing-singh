@@ -1,5 +1,5 @@
 import React from 'react';
-import LenisProvider from './LenisProvider';
+// import LenisProvider from './LenisProvider';
 import ScrollProgress from './ScrollProgress';
 import PremiumNavbar from './PremiumNavbar';
 import PremiumHero from './PremiumHero';
@@ -10,7 +10,7 @@ import PremiumFooter from './PremiumFooter';
 
 const PremiumLandingPage = () => {
   return (
-    <LenisProvider>
+    // <LenisProvider>
       <div className="min-h-screen bg-black text-white">
         <ScrollProgress />
         <PremiumNavbar />
@@ -20,7 +20,7 @@ const PremiumLandingPage = () => {
         <PremiumCTA />
         <PremiumFooter />
       </div>
-    </LenisProvider>
+    // </LenisProvider>
   );
 };
 

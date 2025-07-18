@@ -14,29 +14,30 @@ const PremiumFooter = () => {
               <span className="text-white font-semibold text-xl">Oven AI</span>
             </div>
             <p className="text-gray-400 text-sm">Self-Evolving AI Agents to automate any task.</p>
+            <div className="mt-4 text-gray-400 text-sm space-y-1">
+              <p>Heuris Tech Pty Ltd</p>
+              <p>9 Horsham Place, Helensvale</p>
+              <p>Queensland 4212, Australia</p>
+              <p className="pt-2"><a href="mailto:Hello@heuris.co" className="hover:text-white transition">Hello@heuris.co</a></p>
+            </div>
           </div>
           <div className="md:col-span-3 grid grid-cols-2 md:grid-cols-4 gap-8">
             <div>
               <h3 className="text-sm font-semibold text-white mb-4">Product</h3>
               <ul className="space-y-3">
                 <li>
-                  <a href="#" className="text-gray-400 hover:text-white text-sm transition">
+                  <a href="/features" className="text-gray-400 hover:text-white text-sm transition">
                     Features
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-gray-400 hover:text-white text-sm transition">
+                  <a href="/pricing" className="text-gray-400 hover:text-white text-sm transition">
                     Pricing
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-gray-400 hover:text-white text-sm transition">
+                  <a href="/features#integrations" className="text-gray-400 hover:text-white text-sm transition">
                     Integrations
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="text-gray-400 hover:text-white text-sm transition">
-                    Changelog
                   </a>
                 </li>
               </ul>
@@ -45,43 +46,28 @@ const PremiumFooter = () => {
               <h3 className="text-sm font-semibold text-white mb-4">Company</h3>
               <ul className="space-y-3">
                 <li>
-                  <a href="#" className="text-gray-400 hover:text-white text-sm transition">
+                  <a href="/about" className="text-gray-400 hover:text-white text-sm transition">
                     About Us
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-gray-400 hover:text-white text-sm transition">
+                  <a href="/blog" className="text-gray-400 hover:text-white text-sm transition">
                     Blog
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-gray-400 hover:text-white text-sm transition">
-                    Careers
+                  <a href="https://medium.com/@oven_ai" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white text-sm transition">
+                    Medium
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-gray-400 hover:text-white text-sm transition">
+                  <a href="https://www.linkedin.com/company/heurislabs/" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white text-sm transition">
+                    LinkedIn
+                  </a>
+                </li>
+                <li>
+                  <a href="mailto:Hello@heuris.co" className="text-gray-400 hover:text-white text-sm transition">
                     Contact
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-white mb-4">Resources</h3>
-              <ul className="space-y-3">
-                <li>
-                  <a href="#" className="text-gray-400 hover:text-white text-sm transition">
-                    Documentation
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="text-gray-400 hover:text-white text-sm transition">
-                    API Status
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="text-gray-400 hover:text-white text-sm transition">
-                    Security
                   </a>
                 </li>
               </ul>
@@ -90,12 +76,12 @@ const PremiumFooter = () => {
               <h3 className="text-sm font-semibold text-white mb-4">Legal</h3>
               <ul className="space-y-3">
                 <li>
-                  <a href="#" className="text-gray-400 hover:text-white text-sm transition">
+                  <a href="/privacy" className="text-gray-400 hover:text-white text-sm transition">
                     Privacy Policy
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-gray-400 hover:text-white text-sm transition">
+                  <a href="/terms" className="text-gray-400 hover:text-white text-sm transition">
                     Terms of Service
                   </a>
                 </li>
@@ -104,7 +90,7 @@ const PremiumFooter = () => {
           </div>
         </div>
         <div className="mt-12 pt-8 border-t border-white/10 text-center text-sm text-gray-500">
-          © {new Date().getFullYear()} Oven AI. All rights reserved.
+          © {new Date().getFullYear()} Heuris Tech Pty Ltd. All rights reserved.
         </div>
       </div>
     </footer>

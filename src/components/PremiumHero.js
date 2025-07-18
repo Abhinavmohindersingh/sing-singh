@@ -133,10 +133,12 @@ const PremiumHero = () => {
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </a>
           </MagneticButton>
-          <MagneticButton className="px-8 py-4 bg-white/5 backdrop-blur-sm border border-white/10 text-white font-medium rounded-xl hover:bg-white/10 transition-all duration-300 flex items-center space-x-2">
-            <Play className="w-5 h-5" />
-            <span>Watch Demo</span>
-          </MagneticButton>
+          <a href="/features#agent-demos">
+            <MagneticButton className="px-8 py-4 bg-white/5 backdrop-blur-sm border border-white/10 text-white font-medium rounded-xl hover:bg-white/10 transition-all duration-300 flex items-center space-x-2">
+              <Play className="w-5 h-5" />
+              <span>Watch Demo</span>
+            </MagneticButton>
+          </a>
         </motion.div>
         <motion.div
           initial={{ opacity: 0 }}
