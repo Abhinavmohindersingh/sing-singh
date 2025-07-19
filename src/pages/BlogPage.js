@@ -18,60 +18,6 @@ const authorImages = {
 
 const mockBlogs = [
   {
-    title: "Building a Universal Assistant to connect with any API",
-    author: "Pranav Dhoolia",
-    date: "Feb 8, 2025",
-    readingTime: "5 min read",
-    excerpt: "In our previous blog, we built a universal assistant that could use Claude’s Model Context Protocol (MCP) to interface with different services...",
-    color: "purple",
-    link: "https://medium.com/heurislabs/building-a-universal-assistant-to-connect-with-any-api-89d7c353e524"
-  },
-  {
-    title: "Building our own Universal Assistant with LangGraph and MCP",
-    author: "Pranav Dhoolia",
-    date: "Jan 20, 2025",
-    readingTime: "4 min read",
-    excerpt: "Model Context Protocol (MCP) is an open protocol that enables seamless integration between LLM applications and external data sources and tools...",
-    color: "blue",
-    link: "https://medium.com/heurislabs/building-our-own-universal-assistant-with-langgraph-and-mcp-50b503fea1f0"
-  },
-  {
-    title: "Creating a Stripe Agent using Model Context Protocol(MCP)",
-    author: "Atharva Gupta",
-    date: "Feb 26, 2025",
-    readingTime: "3 min read",
-    excerpt: "A deep dive into creating a specialized financial agent that can interact with Stripe's API through the Model Context Protocol.",
-    color: "green",
-    link: "https://medium.com/@atharvagupta2003/creating-a-stripe-agent-using-model-context-protocol-mcp-3aa03af70530"
-  },
-  {
-    title: "Building a SlackBot for workflow automation using MCP",
-    author: "Atharva Gupta",
-    date: "Mar 8, 2025",
-    readingTime: "5 min read",
-    excerpt: "Learn how to configure a SlackBot with various data sources and tools to automate complex workflows, all powered by MCP.",
-    color: "red",
-    link: "https://medium.com/heurislabs/configuring-slackbot-with-various-sources-using-mcp-3607b849a565"
-  },
-  {
-    title: "Streamlining Multi-Agent Context with Summaries",
-    author: "Atharva Gupta",
-    date: "Feb 5, 2025",
-    readingTime: "7 min read",
-    excerpt: "An exploration of techniques to manage and summarize context in complex, multi-agent systems to improve efficiency and coherence.",
-    color: "yellow",
-    link: "https://medium.com/@atharvagupta2003/streamlining-multi-agent-context-with-summaries-5ddb186c5ced"
-  },
-  {
-    title: "Why AI Agents Will Replace Your Business Ops Team",
-    author: "Oven_AI",
-    date: "July 18, 2025",
-    readingTime: "3 min read",
-    excerpt: "A look into how autonomous AI agents are poised to take over business operations, and why this shift is a net positive for innovation.",
-    color: "purple",
-    link: "https://medium.com/@oven_ai/why-ai-agents-will-replace-your-business-ops-team-and-why-thats-a-good-thing-d2490ce2158f"
-  },
-  {
     title: "The Future of Work Is Autonomous",
     author: "Oven_AI",
     date: "July 18, 2025",
@@ -90,14 +36,68 @@ const mockBlogs = [
     link: "https://medium.com/@oven_ai/why-most-ai-agents-fail-in-production-and-how-we-fixed-it-f0fcbd8b143a"
   },
   {
-    title: "Step-thru Debugging your LangGraphs",
-    author: "Praneet Dhoolia",
-    date: "Jan 1, 2025",
-    readingTime: "2 min read",
-    excerpt: "A guide on how to set up step-through debugging for your LangGraph projects using debugpy and VS Code.",
+    title: "Building a SlackBot for workflow automation using MCP",
+    author: "Atharva Gupta",
+    date: "Mar 8, 2025",
+    readingTime: "5 min read",
+    excerpt: "Learn how to configure a SlackBot with various data sources and tools to automate complex workflows, all powered by MCP.",
     color: "red",
-    link: "https://praneetdhoolia.github.io/2025/01/01/step-thru-debugging-langgraphs.html"
+    link: "https://medium.com/heurislabs/configuring-slackbot-with-various-sources-using-mcp-3607b849a565"
   },
+  {
+    title: "Creating a Stripe Agent using Model Context Protocol(MCP)",
+    author: "Atharva Gupta",
+    date: "Feb 26, 2025",
+    readingTime: "3 min read",
+    excerpt: "A deep dive into creating a specialized financial agent that can interact with Stripe's API through the Model Context Protocol.",
+    color: "green",
+    link: "https://medium.com/@atharvagupta2003/creating-a-stripe-agent-using-model-context-protocol-mcp-3aa03af70530"
+  },
+  {
+    title: "Building a Universal Assistant to connect with any API",
+    author: "Pranav Dhoolia",
+    date: "Feb 8, 2025",
+    readingTime: "5 min read",
+    excerpt: "In our previous blog, we built a universal assistant that could use Claude’s Model Context Protocol (MCP) to interface with different services...",
+    color: "purple",
+    link: "https://medium.com/heurislabs/building-a-universal-assistant-to-connect-with-any-api-89d7c353e524"
+  },
+  {
+    title: "Building a Software Engineering Agent with LangGraph",
+    author: "Praneet Dhoolia",
+    date: "Feb 8, 2025",
+    readingTime: "6 min read",
+    excerpt: "Learn how to build a sophisticated software engineering agent that can be onboarded onto any GitHub repository to resolve issues.",
+    color: "purple",
+    link: "https://praneetdhoolia.github.io/2025/02/08/software-engineering-agent-langgraph.html"
+  },
+  {
+    title: "Streamlining Multi-Agent Context with Summaries",
+    author: "Atharva Gupta",
+    date: "Feb 5, 2025",
+    readingTime: "7 min read",
+    excerpt: "An exploration of techniques to manage and summarize context in complex, multi-agent systems to improve efficiency and coherence.",
+    color: "yellow",
+    link: "https://medium.com/@atharvagupta2003/streamlining-multi-agent-context-with-summaries-5ddb186c5ced"
+  },
+  {
+    title: "Building our own Universal Assistant with LangGraph and MCP",
+    author: "Pranav Dhoolia",
+    date: "Jan 20, 2025",
+    readingTime: "4 min read",
+    excerpt: "Model Context Protocol (MCP) is an open protocol that enables seamless integration between LLM applications and external data sources and tools...",
+    color: "blue",
+    link: "https://medium.com/heurislabs/building-our-own-universal-assistant-with-langgraph-and-mcp-50b503fea1f0"
+  },
+  // {
+  //   title: "Why AI Agents Will Replace Your Business Ops Team",
+  //   author: "Oven_AI",
+  //   date: "July 18, 2025",
+  //   readingTime: "3 min read",
+  //   excerpt: "A look into how autonomous AI agents are poised to take over business operations, and why this shift is a net positive for innovation.",
+  //   color: "purple",
+  //   link: "https://medium.com/@oven_ai/why-ai-agents-will-replace-your-business-ops-team-and-why-thats-a-good-thing-d2490ce2158f"
+  // },
   {
     title: "Deploying to LangGraph Cloud",
     author: "Praneet Dhoolia",
@@ -108,13 +108,13 @@ const mockBlogs = [
     link: "https://praneetdhoolia.github.io/2025/01/06/deploying-to-langgraph-cloud.html"
   },
   {
-    title: "Building a Software Engineering Agent with LangGraph",
+    title: "Step-thru Debugging your LangGraphs",
     author: "Praneet Dhoolia",
-    date: "Feb 8, 2025",
-    readingTime: "6 min read",
-    excerpt: "Learn how to build a sophisticated software engineering agent that can be onboarded onto any GitHub repository to resolve issues.",
-    color: "purple",
-    link: "https://praneetdhoolia.github.io/2025/02/08/software-engineering-agent-langgraph.html"
+    date: "Jan 1, 2025",
+    readingTime: "2 min read",
+    excerpt: "A guide on how to set up step-through debugging for your LangGraph projects using debugpy and VS Code.",
+    color: "red",
+    link: "https://praneetdhoolia.github.io/2025/01/01/step-thru-debugging-langgraphs.html"
   },
 ];
 

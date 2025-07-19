@@ -57,13 +57,13 @@ const FeaturesPage = () => {
       icon: Code,
       title: 'Coding Agent',
       description: 'Your personal AI software engineer that can write, debug, and refactor code in any language.',
-      demo: '/demos/coding-agent-demo.mp4',
+      demo: 'coming-soon',
     },
     'marketing': {
       icon: Bot,
       title: 'Marketing Agent',
       description: 'An autonomous marketing assistant that can manage campaigns, analyze data, and generate content.',
-      demo: '/demos/marketing-agent-demo.mp4',
+      demo: 'coming-soon',
     },
   };
 
@@ -251,10 +251,10 @@ const FeaturesPage = () => {
                     className="overflow-hidden"
                   >
                     <div
-                      className={`w-full bg-black/70 backdrop-blur-xl border rounded-2xl p-8 shadow-2xl transition-all duration-300 ${colorVariants[integrations[activeIntegration].color]}`}
+                      className={`w-full bg-black/70 backdrop-blur-xl border rounded-2xl shadow-2xl transition-all duration-300 ${colorVariants[integrations[activeIntegration].color]}`}
                     >
-                      <h4 className="text-xl font-bold mb-6 text-center text-white">{integrations[activeIntegration].title} Integrations</h4>
-                      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-x-6 gap-y-8">
+                      <h4 className="text-xl font-bold mb-6 text-center text-white pt-8">{integrations[activeIntegration].title} Integrations</h4>
+                      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-x-6 gap-y-8 px-8 pb-8">
                         {integrations[activeIntegration].apps.map(({ name, imagePath }) => (
                           <div key={name} className="flex flex-col items-center gap-2">
                             <div className={`w-16 h-16 bg-white/5 rounded-xl flex items-center justify-center border border-white/10 transition-all duration-300 ${logoShadowVariants[integrations[activeIntegration].color]}`}>
