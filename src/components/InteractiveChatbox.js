@@ -51,7 +51,7 @@ const InteractiveChatbox = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (inputValue.trim()) {
-      window.location.href = 'https://app.useoven.com';
+      window.location.href = 'https://calendly.com/pranav-dhoolia/30min';
     }
   };
 

@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Code, Bot, Annoyed, Zap, Clock, ChevronRight, Briefcase, Target } from 'lucide-react';
+import { Code, Bot, Annoyed, Zap, Clock, ChevronRight, Briefcase, Target, Users, Settings } from 'lucide-react';
 import PremiumNavbar from '../components/PremiumNavbar';
 import PremiumFooter from '../components/PremiumFooter';
 // import LenisProvider from '../components/LenisProvider';
 import MagneticButton from '../components/MagneticButton';
 import CronJobScheduler from '../components/CronJobScheduler';
 import ComputerUseDemo from '../components/demos/ComputerUseDemo';
+import SalesOutreachDemo from '../components/demos/SalesOutreachDemo';
+import InternalToolDemo from '../components/demos/InternalToolDemo';
 import PageLayout from '../components/PageLayout';
 
 import supabase from '../../src/assets/supabase.jpeg';
@@ -53,17 +55,17 @@ const FeaturesPage = () => {
       description: 'A powerful agent that can see, understand, and interact with any application on your desktop, just like a human.',
       demo: <ComputerUseDemo />,
     },
-    'coding': {
-      icon: Code,
-      title: 'Coding Agent',
-      description: 'Your personal AI software engineer that can write, debug, and refactor code in any language.',
-      demo: 'coming-soon',
+    'sales-outreach': {
+      icon: Users,
+      title: 'Sales Outreach Agent',
+      description: 'An intelligent sales assistant that finds prospects, crafts personalized messages, and manages your entire outreach pipeline.',
+      demo: <SalesOutreachDemo />,
     },
-    'marketing': {
-      icon: Bot,
-      title: 'Marketing Agent',
-      description: 'An autonomous marketing assistant that can manage campaigns, analyze data, and generate content.',
-      demo: 'coming-soon',
+    'internal-tool': {
+      icon: Settings,
+      title: 'Internal Tool Agent',
+      description: 'Automate your internal workflows with intelligent process orchestration, connecting all your tools seamlessly.',
+      demo: <InternalToolDemo />,
     },
   };
 
@@ -177,9 +179,8 @@ const FeaturesPage = () => {
               <MagneticButton
                 key={key}
                 onClick={() => setActiveTab(key)}
-                className={`px-6 py-3 rounded-lg text-lg font-semibold transition-all duration-300 ${
-                  activeTab === key ? 'bg-purple-600 text-white' : 'bg-white/10 text-gray-300 hover:bg-white/20'
-                }`}
+                className={`px-6 py-3 rounded-lg text-lg font-semibold transition-all duration-300 ${activeTab === key ? 'bg-purple-600 text-white' : 'bg-white/10 text-gray-300 hover:bg-white/20'
+                  }`}
               >
                 {agents[key].title}
               </MagneticButton>
@@ -227,7 +228,7 @@ const FeaturesPage = () => {
                   key={key}
                   onMouseEnter={() => setActiveIntegration(key)}
                   className={`group relative aspect-square bg-white/5 backdrop-blur-md border rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-300
-                    ${activeIntegration === key 
+                    ${activeIntegration === key
                       ? colorVariants[color]
                       : 'border-white/10'
                     }

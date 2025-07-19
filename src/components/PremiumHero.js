@@ -1,14 +1,16 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { gsap } from 'gsap';
 import { Monitor, MousePointer, Keyboard, ArrowRight, Play, Star, ChevronDown } from 'lucide-react';
 import InteractiveSphere from './InteractiveSphere';
 import AnimatedText from './AnimatedText';
 import MagneticButton from './MagneticButton';
+import VideoModal from './VideoModal';
 import HeurisLogo from '../assets/heurislabs_logo.jpeg';
 
 const PremiumHero = () => {
   const heroRef = useRef(null);
+  const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
@@ -128,17 +130,18 @@ const PremiumHero = () => {
           className="flex flex-col sm:flex-row items-center justify-center gap-4"
         >
           <MagneticButton className="gradient-button group px-8 py-4 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-medium rounded-xl hover:shadow-2xl hover:shadow-purple-500/20 transition-all duration-300 flex items-center space-x-2">
-            <a href="https://app.useoven.com" target="_blank" rel="noopener noreferrer" className="flex items-center space-x-2">
-              <span>Start Building</span>
+            <a href="https://calendly.com/pranav-dhoolia/30min" target="_blank" rel="noopener noreferrer" className="flex items-center space-x-2">
+              <span>Get Early Access</span>
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </a>
           </MagneticButton>
-          <a href="/features#agent-demos">
-            <MagneticButton className="px-8 py-4 bg-white/5 backdrop-blur-sm border border-white/10 text-white font-medium rounded-xl hover:bg-white/10 transition-all duration-300 flex items-center space-x-2">
-              <Play className="w-5 h-5" />
-              <span>Watch Demo</span>
-            </MagneticButton>
-          </a>
+          <MagneticButton
+            onClick={() => setIsVideoModalOpen(true)}
+            className="px-8 py-4 bg-white/5 backdrop-blur-sm border border-white/10 text-white font-medium rounded-xl hover:bg-white/10 transition-all duration-300 flex items-center space-x-2"
+          >
+            <Play className="w-5 h-5" />
+            <span>Watch Demo</span>
+          </MagneticButton>
         </motion.div>
         <motion.div
           initial={{ opacity: 0 }}
@@ -146,14 +149,14 @@ const PremiumHero = () => {
           transition={{ duration: 0.5, delay: 1.1 }}
           className="mt-16 flex items-center justify-center space-x-8 text-gray-500"
         >
-          <div className="flex items-center space-x-1">
+          {/* <div className="flex items-center space-x-1">
             <Star className="w-4 h-4 text-yellow-500 fill-current" />
             <Star className="w-4 h-4 text-yellow-500 fill-current" />
             <Star className="w-4 h-4 text-yellow-500 fill-current" />
             <Star className="w-4 h-4 text-yellow-500 fill-current" />
             <Star className="w-4 h-4 text-yellow-500 fill-current" />
             <span className="ml-2 text-sm">5.0 from 1000+ teams</span>
-          </div>
+          </div> */}
         </motion.div>
       </motion.div>
       <motion.div
@@ -170,6 +173,13 @@ const PremiumHero = () => {
           <ChevronDown className="w-6 h-6" />
         </motion.div>
       </motion.div>
+
+      {/* Video Modal */}
+      <VideoModal
+        isOpen={isVideoModalOpen}
+        onClose={() => setIsVideoModalOpen(false)}
+        videoId="K4iH0z7MAhs"
+      />
     </section>
   );
 };

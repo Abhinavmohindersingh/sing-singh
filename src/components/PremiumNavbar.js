@@ -87,16 +87,10 @@ const PremiumNavbar = () => {
 
             {/* CTA Buttons */}
             <div className="hidden md:flex items-center space-x-3">
-              <a href="https://app.useoven.com/sign-up" target="_blank" rel="noopener noreferrer">
-                <MagneticButton className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white transition-colors relative group">
-                  <span className="relative z-10">Sign in</span>
-                  <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-lg"></div>
-                </MagneticButton>
-              </a>
               <MagneticButton className="relative px-6 py-2 bg-gradient-to-r from-purple-600 to-blue-600 text-white text-sm font-medium rounded-lg overflow-hidden group">
                 <span className="relative z-10">
-                  <a href="https://app.useoven.com" target="_blank" rel="noopener noreferrer">
-                    Try for free
+                  <a href="https://calendly.com/pranav-dhoolia/30min" target="_blank" rel="noopener noreferrer">
+                    Book A Demo
                   </a>
                 </span>
                 <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
@@ -139,14 +133,9 @@ const PremiumNavbar = () => {
                     </motion.a>
                   ))}
                   <div className="pt-4 space-y-3 border-t border-white/10">
-                    <a href="https://app.useoven.com/sign-up" target="_blank" rel="noopener noreferrer" className="block">
-                      <button className="w-full px-4 py-3 text-gray-300 hover:text-white hover:bg-white/10 rounded-lg transition-all duration-200">
-                        Sign in
-                      </button>
-                    </a>
-                    <a href="https://app.useoven.com" target="_blank" rel="noopener noreferrer" className="block">
+                    <a href="https://calendly.com/pranav-dhoolia/30min" target="_blank" rel="noopener noreferrer" className="block">
                       <button className="w-full px-4 py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-lg hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-300">
-                        Try for free
+                        Book A Demo
                       </button>
                     </a>
                   </div>

@@ -19,7 +19,7 @@ const PricingPage = () => {
         '10 Crone jobs per month',
       ],
       cta: 'Get Started Free',
-      href: 'https://app.useoven.com/sign-up',
+      href: 'https://calendly.com/pranav-dhoolia/30min',
     },
     {
       name: 'Pro',
@@ -32,8 +32,8 @@ const PricingPage = () => {
         'Cheap pricing for API calls',
         '100 Crone jobs per month',
       ],
-      cta: 'Upgrade to Pro',
-      href: 'https://app.useoven.com/sign-up',
+      cta: 'Get Early Access',
+      href: 'https://calendly.com/pranav-dhoolia/30min',
     },
     {
       name: 'Enterprise',
@@ -82,9 +82,8 @@ const PricingPage = () => {
           </span>
           <div
             onClick={() => setIsAnnual(!isAnnual)}
-            className={`w-14 h-8 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-300 ${
-              isAnnual ? 'bg-purple-600' : 'bg-gray-700'
-            }`}
+            className={`w-14 h-8 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-300 ${isAnnual ? 'bg-purple-600' : 'bg-gray-700'
+              }`}
           >
             <motion.div
               className="w-6 h-6 bg-white rounded-full"
@@ -124,9 +123,8 @@ const PricingPage = () => {
                 }}
               />
               <div
-                className={`relative p-8 rounded-2xl border ${
-                  plan.isPopular ? 'border-purple-500' : 'border-white/10'
-                } bg-black/40 backdrop-blur-xl shadow-2xl h-full flex flex-col`}
+                className={`relative p-8 rounded-2xl border ${plan.isPopular ? 'border-purple-500' : 'border-white/10'
+                  } bg-black/40 backdrop-blur-xl shadow-2xl h-full flex flex-col`}
               >
                 {plan.isPopular && (
                   <div className="absolute top-0 -translate-y-1/2 left-1/2 -translate-x-1/2">
