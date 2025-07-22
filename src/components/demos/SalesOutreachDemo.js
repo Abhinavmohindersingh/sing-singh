@@ -210,7 +210,7 @@ const SalesOutreachDemo = () => {
             transition={{ duration: 0.5 }}
         >
             {/* OS Header */}
-            <div className="flex items-center justify-between text-gray-400 text-xs px-2 mb-2">
+            <div className="hidden md:flex items-center justify-between text-gray-400 text-xs px-2 mb-2">
                 <div className="flex items-center gap-2">
                     <span className="font-bold text-white">SalesOS</span>
                     <span>File</span>
@@ -231,7 +231,7 @@ const SalesOutreachDemo = () => {
 
                     {/* LinkedIn Interface */}
                     <div className="order-1 md:order-2 h-2/3 md:h-full w-full md:w-1/2 bg-[#0a66c2] rounded-lg border border-white/5 flex flex-col relative">
-                        <div className="flex items-center justify-between px-3 py-2 bg-[#004182] border-b border-white/10">
+                        <div className="hidden md:flex items-center justify-between px-3 py-2 bg-[#004182] border-b border-white/10">
                             <div className="flex items-center gap-2">
                                 <Linkedin className="w-4 h-4 text-white" />
                                 <span className="text-white text-xs font-bold">LinkedIn Sales Navigator</span>
@@ -248,23 +248,24 @@ const SalesOutreachDemo = () => {
                             <div className="h-full flex flex-col pt-2 md:pt-4 px-2 md:px-4 max-h-[300px] md:max-h-[450px] overflow-y-auto">
 
                                 {/* Search Header */}
-                                <div className="flex items-center justify-between mb-3 md:mb-4 p-2 bg-gray-50 rounded-lg">
-                                    <div className="flex items-center gap-2">
-                                        <Target className="w-4 h-4 text-[#0a66c2]" />
+                                <div className="flex items-center justify-between mb-2 md:mb-4 p-1 md:p-2 bg-gray-50 rounded-lg">
+                                    <div className="flex items-center gap-1 md:gap-2">
+                                        <Target className="w-3 h-3 md:w-4 md:h-4 text-[#0a66c2]" />
                                         <span className="text-xs md:text-sm font-semibold text-gray-700">VP Level Prospects - AI/ML</span>
                                     </div>
                                     <div className="flex items-center gap-1 text-xs text-gray-500">
-                                        <Users size={12} />
+                                        <Users size={10} className="md:hidden" />
+                                        <Users size={12} className="hidden md:block" />
                                         <span>247 results</span>
                                     </div>
                                 </div>
 
                                 {/* Prospect List */}
-                                <div className="space-y-2 md:space-y-3">
+                                <div className="space-y-1 md:space-y-3">
                                     {prospects.map((prospect, index) => (
                                         <motion.div
                                             key={index}
-                                            className={`p-2 md:p-3 border rounded-lg cursor-pointer transition-all ${hoveredElement === `prospect${index + 1}` || clickedElement === `prospect${index + 1}`
+                                            className={`p-1.5 md:p-3 border rounded-lg cursor-pointer transition-all ${hoveredElement === `prospect${index + 1}` || clickedElement === `prospect${index + 1}`
                                                 ? 'border-[#0a66c2] bg-blue-50 shadow-lg'
                                                 : 'border-gray-200 bg-white hover:bg-gray-50'
                                                 } ${connections.includes(index) ? 'bg-green-50 border-green-400' : ''}`}
@@ -274,23 +275,25 @@ const SalesOutreachDemo = () => {
                                         >
                                             <div className="flex items-center justify-between">
                                                 <div className="flex-1">
-                                                    <h3 className="text-sm md:text-base font-semibold text-gray-900 mb-1">{prospect.name}</h3>
-                                                    <p className="text-xs md:text-sm text-gray-600 mb-1">{prospect.role}</p>
+                                                    <h3 className="text-xs md:text-base font-semibold text-gray-900 mb-0.5 md:mb-1">{prospect.name}</h3>
+                                                    <p className="text-xs md:text-sm text-gray-600 mb-0.5 md:mb-1">{prospect.role}</p>
                                                     <p className="text-xs text-gray-500">{prospect.company}</p>
                                                 </div>
-                                                <div className="flex flex-col items-end gap-2">
+                                                <div className="flex flex-col items-end gap-1 md:gap-2">
                                                     {connections.includes(index) ? (
                                                         <motion.div
                                                             initial={{ scale: 0 }}
                                                             animate={{ scale: 1 }}
-                                                            className="flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs"
+                                                            className="flex items-center gap-1 px-1.5 md:px-2 py-0.5 md:py-1 bg-green-100 text-green-700 rounded-full text-xs"
                                                         >
-                                                            <UserPlus size={10} />
+                                                            <UserPlus size={8} className="md:hidden" />
+                                                            <UserPlus size={10} className="hidden md:block" />
                                                             <span>Connected</span>
                                                         </motion.div>
                                                     ) : (
-                                                        <button className="flex items-center gap-1 px-2 py-1 bg-[#0a66c2] text-white rounded-full text-xs hover:bg-[#004182]">
-                                                            <UserPlus size={10} />
+                                                        <button className="flex items-center gap-1 px-1.5 md:px-2 py-0.5 md:py-1 bg-[#0a66c2] text-white rounded-full text-xs hover:bg-[#004182]">
+                                                            <UserPlus size={8} className="md:hidden" />
+                                                            <UserPlus size={10} className="hidden md:block" />
                                                             <span>Connect</span>
                                                         </button>
                                                     )}
@@ -301,9 +304,10 @@ const SalesOutreachDemo = () => {
                                                 <motion.div
                                                     initial={{ opacity: 0, height: 0 }}
                                                     animate={{ opacity: 1, height: 'auto' }}
-                                                    className="mt-2 p-2 bg-blue-50 rounded text-xs text-gray-700 border-l-4 border-[#0a66c2]"
+                                                    className="mt-1 md:mt-2 p-1.5 md:p-2 bg-blue-50 rounded text-xs text-gray-700 border-l-2 md:border-l-4 border-[#0a66c2]"
                                                 >
-                                                    <MessageCircle size={12} className="inline mr-1 text-[#0a66c2]" />
+                                                    <MessageCircle size={10} className="inline mr-1 text-[#0a66c2] md:hidden" />
+                                                    <MessageCircle size={12} className="hidden md:inline mr-1 text-[#0a66c2]" />
                                                     "Hi {prospect.name}, I noticed your work in AI/ML at {prospect.company}. Our automation platform could help streamline your engineering workflows. Would love to connect!"
                                                 </motion.div>
                                             )}
@@ -349,7 +353,7 @@ const SalesOutreachDemo = () => {
 
                     {/* Chat Interface */}
                     <div className="order-2 md:order-1 h-1/3 md:h-full w-full md:w-1/2 bg-[#1a1a1a] rounded-lg border border-white/5 flex flex-col">
-                        <div className="flex items-center justify-between px-3 py-2 border-b border-white/10">
+                        <div className="hidden md:flex items-center justify-between px-3 py-2 border-b border-white/10">
                             <div className="flex items-center gap-2">
                                 <span className="w-2 h-2 bg-red-500 rounded-full"></span>
                                 <span className="w-2 h-2 bg-yellow-500 rounded-full"></span>
@@ -362,8 +366,8 @@ const SalesOutreachDemo = () => {
                             </div>
                         </div>
 
-                        <div className="flex-1 p-3 overflow-hidden relative min-h-0">
-                            <div className="h-full overflow-y-auto space-y-2 max-h-[120px] md:max-h-[400px]">
+                        <div className="flex-1 p-2 md:p-3 overflow-hidden relative min-h-0">
+                            <div className="h-full overflow-y-auto space-y-1 md:space-y-2 max-h-[120px] md:max-h-[400px]">
                                 <AnimatePresence>
                                     {chatMessages.map((message) => (
                                         <motion.div
@@ -374,13 +378,13 @@ const SalesOutreachDemo = () => {
                                             transition={{ duration: 0.3, type: "spring" }}
                                             className={`flex ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}
                                         >
-                                            <div className={`max-w-[85%] p-2 md:p-3 rounded-2xl text-xs md:text-sm ${message.type === 'user'
+                                            <div className={`max-w-[85%] p-1.5 md:p-3 rounded-2xl text-xs md:text-sm ${message.type === 'user'
                                                 ? 'bg-blue-600 text-white'
                                                 : 'bg-white/10 text-gray-200'
                                                 }`}>
                                                 {message.type === 'ai' && (
-                                                    <div className="flex items-center gap-2 mb-1">
-                                                        <div className="w-6 h-6 bg-gradient-to-br from-green-500 to-blue-500 rounded-full flex items-center justify-center">
+                                                    <div className="flex items-center gap-1 md:gap-2 mb-0.5 md:mb-1">
+                                                        <div className="w-4 h-4 md:w-6 md:h-6 bg-gradient-to-br from-green-500 to-blue-500 rounded-full flex items-center justify-center">
                                                             <span className="text-xs text-white">💼</span>
                                                         </div>
                                                         <span className="text-xs text-gray-400">Sales Assistant</span>
@@ -398,9 +402,9 @@ const SalesOutreachDemo = () => {
                                         animate={{ opacity: 1, y: 0 }}
                                         className="flex justify-start"
                                     >
-                                        <div className="bg-white/10 text-gray-200 p-2 md:p-3 rounded-2xl text-xs md:text-sm">
-                                            <div className="flex items-center gap-2 mb-1">
-                                                <div className="w-6 h-6 bg-gradient-to-br from-green-500 to-blue-500 rounded-full flex items-center justify-center">
+                                        <div className="bg-white/10 text-gray-200 p-1.5 md:p-3 rounded-2xl text-xs md:text-sm">
+                                            <div className="flex items-center gap-1 md:gap-2 mb-0.5 md:mb-1">
+                                                <div className="w-4 h-4 md:w-6 md:h-6 bg-gradient-to-br from-green-500 to-blue-500 rounded-full flex items-center justify-center">
                                                     <span className="text-xs text-white">💼</span>
                                                 </div>
                                                 <span className="text-xs text-gray-400">Sales Assistant</span>
@@ -409,7 +413,7 @@ const SalesOutreachDemo = () => {
                                                 {[0, 1, 2].map((i) => (
                                                     <motion.div
                                                         key={i}
-                                                        className="w-1.5 h-1.5 bg-gray-400 rounded-full"
+                                                        className="w-1 h-1 md:w-1.5 md:h-1.5 bg-gray-400 rounded-full"
                                                         animate={{ opacity: [0.3, 1, 0.3] }}
                                                         transition={{
                                                             duration: 1.4,

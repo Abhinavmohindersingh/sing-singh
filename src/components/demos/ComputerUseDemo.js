@@ -106,11 +106,11 @@ const ComputerUseDemo = () => {
 
       for (let i = 0; i < demoScript.length; i++) {
         if (!isMounted) break;
-        
+
         const step = demoScript[i];
 
         await new Promise(resolve => setTimeout(resolve, step.delay));
-        
+
         if (!isMounted) break;
 
         switch (step.type) {
@@ -185,7 +185,7 @@ const ComputerUseDemo = () => {
       transition={{ duration: 0.5 }}
     >
       {/* OS Header */}
-      <div className="flex items-center justify-between text-gray-400 text-xs px-2 mb-2">
+      <div className="hidden md:flex items-center justify-between text-gray-400 text-xs px-2 mb-2">
         <div className="flex items-center gap-2">
           <span className="font-bold text-white">OvenOS</span>
           <span>File</span>
@@ -206,7 +206,7 @@ const ComputerUseDemo = () => {
 
           {/* Browser Interface - Top on Mobile, Right on Desktop */}
           <div className="order-1 md:order-2 h-2/3 md:h-full w-full md:w-1/2 bg-[#1e1e1e] rounded-lg border border-white/5 flex flex-col relative">
-            <div className="flex items-center justify-between px-3 py-2 border-b border-white/10">
+            <div className="hidden md:flex items-center justify-between px-3 py-2 border-b border-white/10">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 bg-red-500 rounded-full"></span>
                 <span className="w-2 h-2 bg-yellow-500 rounded-full"></span>
@@ -221,7 +221,7 @@ const ComputerUseDemo = () => {
             </div>
 
             {/* Browser Navigation */}
-            <div className="flex items-center gap-2 px-3 py-2 bg-[#2a2a2a] border-b border-white/5">
+            <div className="hidden md:flex items-center gap-2 px-3 py-2 bg-[#2a2a2a] border-b border-white/5">
               <div className="flex items-center gap-1 text-gray-400">
                 <ArrowLeft size={12} />
                 <ArrowRight size={12} />
@@ -237,11 +237,11 @@ const ComputerUseDemo = () => {
             <div className="flex-1 bg-white relative overflow-hidden min-h-0">
               {/* Google Search Interface */}
               <div className="h-full flex flex-col items-center pt-2 md:pt-4 px-2 md:px-4 max-h-[300px] md:max-h-[450px] overflow-y-auto">
-                <div className="text-2xl md:text-3xl font-bold text-blue-600 mb-2 md:mb-4">Google</div>
+                <div className="text-xl md:text-3xl font-bold text-blue-600 mb-2 md:mb-4">Google</div>
 
                 <div className="relative w-full max-w-md mb-2 md:mb-4">
                   <motion.div
-                    className={`w-full px-3 md:px-4 py-2 border-2 rounded-full text-xs md:text-sm ${hoveredElement === 'searchBox' || clickedElement === 'searchBox'
+                    className={`w-full px-2 md:px-4 py-1.5 md:py-2 border-2 rounded-full text-xs md:text-sm ${hoveredElement === 'searchBox' || clickedElement === 'searchBox'
                       ? 'border-blue-500 shadow-lg shadow-blue-500/20'
                       : 'border-gray-300'
                       }`}
@@ -262,7 +262,7 @@ const ComputerUseDemo = () => {
                   </motion.div>
 
                   <motion.button
-                    className={`absolute right-3 top-1/2 -translate-y-1/2 p-2 ${hoveredElement === 'searchButton' || clickedElement === 'searchButton'
+                    className={`absolute right-2 md:right-3 top-1/2 -translate-y-1/2 p-1.5 md:p-2 ${hoveredElement === 'searchButton' || clickedElement === 'searchButton'
                       ? 'bg-blue-600 text-white rounded-full'
                       : 'text-gray-500'
                       }`}
@@ -270,7 +270,8 @@ const ComputerUseDemo = () => {
                       scale: clickedElement === 'searchButton' ? 0.9 : 1,
                     }}
                   >
-                    <Search size={14} />
+                    <Search size={12} className="md:hidden" />
+                    <Search size={14} className="hidden md:block" />
                   </motion.button>
                 </div>
 
@@ -282,7 +283,7 @@ const ComputerUseDemo = () => {
                     className="w-full max-w-sm md:max-w-xl space-y-1 md:space-y-2"
                   >
                     <motion.div
-                      className={`p-2 md:p-3 border-l-4 ${hoveredElement === 'result1' || clickedElement === 'result1'
+                      className={`p-1.5 md:p-3 border-l-2 md:border-l-4 ${hoveredElement === 'result1' || clickedElement === 'result1'
                         ? 'border-blue-500 bg-blue-50'
                         : 'border-gray-200 bg-white'
                         } cursor-pointer`}
@@ -290,14 +291,14 @@ const ComputerUseDemo = () => {
                         scale: clickedElement === 'result1' ? 0.98 : 1,
                       }}
                     >
-                      <h3 className="text-blue-600 text-sm md:text-base font-semibold mb-1">Top 10 Startups in Brisbane - Complete Guide</h3>
-                      <p className="text-green-600 text-xs mb-1">www.startupsbrisbane.com</p>
+                      <h3 className="text-blue-600 text-xs md:text-base font-semibold mb-0.5 md:mb-1">Top 10 Startups in Brisbane - Complete Guide</h3>
+                      <p className="text-green-600 text-xs mb-0.5 md:mb-1">www.startupsbrisbane.com</p>
                       <p className="text-gray-700 text-xs">Discover the most innovative startups in Brisbane including Canva, SafetyCulture...</p>
                     </motion.div>
 
-                    <div className="p-2 md:p-3 border-l-4 border-gray-200 bg-white">
-                      <h3 className="text-blue-600 text-sm md:text-base font-semibold mb-1">Brisbane Startup Ecosystem 2024</h3>
-                      <p className="text-green-600 text-xs mb-1">www.techbrisbane.org</p>
+                    <div className="p-1.5 md:p-3 border-l-2 md:border-l-4 border-gray-200 bg-white">
+                      <h3 className="text-blue-600 text-xs md:text-base font-semibold mb-0.5 md:mb-1">Brisbane Startup Ecosystem 2024</h3>
+                      <p className="text-green-600 text-xs mb-0.5 md:mb-1">www.techbrisbane.org</p>
                       <p className="text-gray-700 text-xs">A comprehensive overview of Brisbane's thriving startup scene...</p>
                     </div>
                   </motion.div>
@@ -306,7 +307,7 @@ const ComputerUseDemo = () => {
 
               {/* Animated Cursor */}
               <motion.div
-                className="absolute w-4 h-4 pointer-events-none z-10"
+                className="absolute w-3 h-3 md:w-4 md:h-4 pointer-events-none z-10"
                 style={{
                   left: `${cursorPosition.x}%`,
                   top: `${cursorPosition.y}%`,
@@ -322,10 +323,10 @@ const ComputerUseDemo = () => {
                 }}
               >
                 <div className="relative">
-                  <div className="w-0 h-0 border-l-[8px] border-l-black border-t-[8px] border-t-transparent border-b-[8px] border-b-transparent"></div>
+                  <div className="w-0 h-0 border-l-[6px] md:border-l-[8px] border-l-black border-t-[6px] md:border-t-[8px] border-t-transparent border-b-[6px] md:border-b-[8px] border-b-transparent"></div>
                   {(clickedElement || hoveredElement) && (
                     <motion.div
-                      className="absolute -top-2 -left-2 w-8 h-8 border-2 border-blue-500 rounded-full"
+                      className="absolute -top-1 md:-top-2 -left-1 md:-left-2 w-6 h-6 md:w-8 md:h-8 border-2 border-blue-500 rounded-full"
                       initial={{ scale: 0, opacity: 0 }}
                       animate={{
                         scale: clickedElement ? [1, 1.5, 1] : 1,
@@ -341,7 +342,7 @@ const ComputerUseDemo = () => {
 
           {/* Chat Interface - Bottom on Mobile, Left on Desktop */}
           <div className="order-2 md:order-1 h-1/3 md:h-full w-full md:w-1/2 bg-[#1a1a1a] rounded-lg border border-white/5 flex flex-col">
-            <div className="flex items-center justify-between px-3 py-2 border-b border-white/10">
+            <div className="hidden md:flex items-center justify-between px-3 py-2 border-b border-white/10">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 bg-red-500 rounded-full"></span>
                 <span className="w-2 h-2 bg-yellow-500 rounded-full"></span>
@@ -354,8 +355,8 @@ const ComputerUseDemo = () => {
               </div>
             </div>
 
-            <div className="flex-1 p-3 overflow-hidden relative min-h-0">
-              <div className="h-full overflow-y-auto space-y-2 max-h-[120px] md:max-h-[400px]">
+            <div className="flex-1 p-2 md:p-3 overflow-hidden relative min-h-0">
+              <div className="h-full overflow-y-auto space-y-1 md:space-y-2 max-h-[120px] md:max-h-[400px]">
                 <AnimatePresence>
                   {chatMessages.map((message) => (
                     <motion.div
@@ -366,13 +367,13 @@ const ComputerUseDemo = () => {
                       transition={{ duration: 0.3, type: "spring" }}
                       className={`flex ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}
                     >
-                      <div className={`max-w-[85%] p-2 md:p-3 rounded-2xl text-xs md:text-sm ${message.type === 'user'
+                      <div className={`max-w-[85%] p-1.5 md:p-3 rounded-2xl text-xs md:text-sm ${message.type === 'user'
                         ? 'bg-blue-600 text-white'
                         : 'bg-white/10 text-gray-200'
                         }`}>
                         {message.type === 'ai' && (
-                          <div className="flex items-center gap-2 mb-1">
-                            <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
+                          <div className="flex items-center gap-1 md:gap-2 mb-0.5 md:mb-1">
+                            <div className="w-4 h-4 md:w-6 md:h-6 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
                               <span className="text-xs text-white">🤖</span>
                             </div>
                             <span className="text-xs text-gray-400">Computer Use Assistant</span>
@@ -390,9 +391,9 @@ const ComputerUseDemo = () => {
                     animate={{ opacity: 1, y: 0 }}
                     className="flex justify-start"
                   >
-                    <div className="bg-white/10 text-gray-200 p-2 md:p-3 rounded-2xl text-xs md:text-sm">
-                      <div className="flex items-center gap-2 mb-1">
-                        <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
+                    <div className="bg-white/10 text-gray-200 p-1.5 md:p-3 rounded-2xl text-xs md:text-sm">
+                      <div className="flex items-center gap-1 md:gap-2 mb-0.5 md:mb-1">
+                        <div className="w-4 h-4 md:w-6 md:h-6 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
                           <span className="text-xs text-white">🤖</span>
                         </div>
                         <span className="text-xs text-gray-400">Computer Use Assistant</span>
@@ -401,7 +402,7 @@ const ComputerUseDemo = () => {
                         {[0, 1, 2].map((i) => (
                           <motion.div
                             key={i}
-                            className="w-1.5 h-1.5 bg-gray-400 rounded-full"
+                            className="w-1 h-1 md:w-1.5 md:h-1.5 bg-gray-400 rounded-full"
                             animate={{ opacity: [0.3, 1, 0.3] }}
                             transition={{
                               duration: 1.4,

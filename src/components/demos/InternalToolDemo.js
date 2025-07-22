@@ -121,11 +121,11 @@ const InternalToolDemo = () => {
 
             for (let i = 0; i < demoScript.length; i++) {
                 if (!isMounted) break;
-                
+
                 const step = demoScript[i];
 
                 await new Promise(resolve => setTimeout(resolve, step.delay));
-                
+
                 if (!isMounted) break;
 
                 switch (step.type) {
@@ -235,7 +235,7 @@ const InternalToolDemo = () => {
             transition={{ duration: 0.5 }}
         >
             {/* OS Header */}
-            <div className="flex items-center justify-between text-gray-400 text-xs px-2 mb-2">
+            <div className="hidden md:flex items-center justify-between text-gray-400 text-xs px-2 mb-2">
                 <div className="flex items-center gap-2">
                     <span className="font-bold text-white">AutomateOS</span>
                     <span>File</span>
@@ -256,7 +256,7 @@ const InternalToolDemo = () => {
 
                     {/* Workflow Canvas */}
                     <div className="order-1 md:order-2 h-2/3 md:h-full w-full md:w-1/2 bg-[#0f0f0f] rounded-lg border border-white/5 flex flex-col relative">
-                        <div className="flex items-center justify-between px-3 py-2 bg-[#1a1a1a] border-b border-white/10">
+                        <div className="hidden md:flex items-center justify-between px-3 py-2 bg-[#1a1a1a] border-b border-white/10">
                             <div className="flex items-center gap-2">
                                 <Workflow className="w-4 h-4 text-purple-400" />
                                 <span className="text-white text-xs font-bold">Email Processing Workflow</span>
@@ -351,7 +351,7 @@ const InternalToolDemo = () => {
                             {workflowNodes.map((node, index) => (
                                 <motion.div
                                     key={node.id}
-                                    className={`absolute transform -translate-x-1/2 -translate-y-1/2 ${getNodeColor(node)} border-2 rounded-xl p-2 md:p-3 min-w-[80px] md:min-w-[100px]`}
+                                    className={`absolute transform -translate-x-1/2 -translate-y-1/2 ${getNodeColor(node)} border-2 rounded-xl p-1.5 md:p-3 min-w-[60px] md:min-w-[100px]`}
                                     style={{
                                         left: `${node.x}%`,
                                         top: `${node.y}%`,
@@ -366,13 +366,13 @@ const InternalToolDemo = () => {
                                     }}
                                 >
                                     <div className="flex flex-col items-center text-center">
-                                        <node.icon className={`w-4 h-4 md:w-6 md:h-6 mb-1 ${getIconColor(node)}`} />
+                                        <node.icon className={`w-3 h-3 md:w-6 md:h-6 mb-0.5 md:mb-1 ${getIconColor(node)}`} />
                                         <span className="text-xs text-white font-medium leading-tight">{node.name}</span>
                                     </div>
 
                                     {activeNodes.includes(node.id) && (
                                         <motion.div
-                                            className="absolute -top-1 -right-1 w-3 h-3 bg-yellow-400 rounded-full"
+                                            className="absolute -top-0.5 md:-top-1 -right-0.5 md:-right-1 w-2 h-2 md:w-3 md:h-3 bg-yellow-400 rounded-full"
                                             animate={{ scale: [1, 1.5, 1], opacity: [1, 0.7, 1] }}
                                             transition={{ duration: 1, repeat: Infinity }}
                                         />
@@ -380,11 +380,11 @@ const InternalToolDemo = () => {
 
                                     {completedNodes.includes(node.id) && (
                                         <motion.div
-                                            className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full flex items-center justify-center"
+                                            className="absolute -top-0.5 md:-top-1 -right-0.5 md:-right-1 w-2 h-2 md:w-3 md:h-3 bg-green-400 rounded-full flex items-center justify-center"
                                             initial={{ scale: 0 }}
                                             animate={{ scale: 1 }}
                                         >
-                                            <CheckCircle className="w-2 h-2 text-white" />
+                                            <CheckCircle className="w-1.5 h-1.5 md:w-2 md:h-2 text-white" />
                                         </motion.div>
                                     )}
                                 </motion.div>
@@ -394,7 +394,7 @@ const InternalToolDemo = () => {
 
                     {/* Chat Interface */}
                     <div className="order-2 md:order-1 h-1/3 md:h-full w-full md:w-1/2 bg-[#1a1a1a] rounded-lg border border-white/5 flex flex-col">
-                        <div className="flex items-center justify-between px-3 py-2 border-b border-white/10">
+                        <div className="hidden md:flex items-center justify-between px-3 py-2 border-b border-white/10">
                             <div className="flex items-center gap-2">
                                 <span className="w-2 h-2 bg-red-500 rounded-full"></span>
                                 <span className="w-2 h-2 bg-yellow-500 rounded-full"></span>
@@ -407,8 +407,8 @@ const InternalToolDemo = () => {
                             </div>
                         </div>
 
-                        <div className="flex-1 p-3 overflow-hidden relative min-h-0">
-                            <div className="h-full overflow-y-auto space-y-2 max-h-[120px] md:max-h-[400px]">
+                        <div className="flex-1 p-2 md:p-3 overflow-hidden relative min-h-0">
+                            <div className="h-full overflow-y-auto space-y-1 md:space-y-2 max-h-[120px] md:max-h-[400px]">
                                 <AnimatePresence>
                                     {chatMessages.map((message) => (
                                         <motion.div
@@ -419,13 +419,13 @@ const InternalToolDemo = () => {
                                             transition={{ duration: 0.3, type: "spring" }}
                                             className={`flex ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}
                                         >
-                                            <div className={`max-w-[85%] p-2 md:p-3 rounded-2xl text-xs md:text-sm ${message.type === 'user'
-                                                    ? 'bg-blue-600 text-white'
-                                                    : 'bg-white/10 text-gray-200'
+                                            <div className={`max-w-[85%] p-1.5 md:p-3 rounded-2xl text-xs md:text-sm ${message.type === 'user'
+                                                ? 'bg-blue-600 text-white'
+                                                : 'bg-white/10 text-gray-200'
                                                 }`}>
                                                 {message.type === 'ai' && (
-                                                    <div className="flex items-center gap-2 mb-1">
-                                                        <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+                                                    <div className="flex items-center gap-1 md:gap-2 mb-0.5 md:mb-1">
+                                                        <div className="w-4 h-4 md:w-6 md:h-6 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
                                                             <span className="text-xs text-white">⚙️</span>
                                                         </div>
                                                         <span className="text-xs text-gray-400">Automation Assistant</span>
@@ -443,9 +443,9 @@ const InternalToolDemo = () => {
                                         animate={{ opacity: 1, y: 0 }}
                                         className="flex justify-start"
                                     >
-                                        <div className="bg-white/10 text-gray-200 p-2 md:p-3 rounded-2xl text-xs md:text-sm">
-                                            <div className="flex items-center gap-2 mb-1">
-                                                <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+                                        <div className="bg-white/10 text-gray-200 p-1.5 md:p-3 rounded-2xl text-xs md:text-sm">
+                                            <div className="flex items-center gap-1 md:gap-2 mb-0.5 md:mb-1">
+                                                <div className="w-4 h-4 md:w-6 md:h-6 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
                                                     <span className="text-xs text-white">⚙️</span>
                                                 </div>
                                                 <span className="text-xs text-gray-400">Automation Assistant</span>
@@ -454,7 +454,7 @@ const InternalToolDemo = () => {
                                                 {[0, 1, 2].map((i) => (
                                                     <motion.div
                                                         key={i}
-                                                        className="w-1.5 h-1.5 bg-gray-400 rounded-full"
+                                                        className="w-1 h-1 md:w-1.5 md:h-1.5 bg-gray-400 rounded-full"
                                                         animate={{ opacity: [0.3, 1, 0.3] }}
                                                         transition={{
                                                             duration: 1.4,
