@@ -52,18 +52,18 @@ const PremiumCTA = () => {
         <motion.div className="cta-content flex flex-col sm:flex-row items-center justify-center gap-4">
           <MagneticButton className="group px-8 py-4 bg-white text-gray-900 font-medium rounded-xl hover:shadow-2xl hover:shadow-white/20 transition-all duration-300 flex items-center space-x-2">
             <a
-              href="https://calendly.com/pranav-dhoolia/30min"
+              href="https://discord.gg/8rvT3Fhft6"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center space-x-2"
             >
-              <span>Get Started Free</span>
+              <span>Get Early Access</span>
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </a>
           </MagneticButton>
-          <a href="https://calendly.com/pranav-dhoolia/30min" target="_blank" rel="noopener noreferrer">
+          <a href="https://discord.gg/8rvT3Fhft6" target="_blank" rel="noopener noreferrer">
             <MagneticButton className="px-8 py-4 bg-white/5 backdrop-blur-sm border border-white/10 text-white font-medium rounded-xl hover:bg-white/10 transition-all duration-300">
-              Schedule Demo
+              Get Early Access
             </MagneticButton>
           </a>
         </motion.div>

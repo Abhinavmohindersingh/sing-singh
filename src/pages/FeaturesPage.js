@@ -289,9 +289,9 @@ const FeaturesPage = () => {
               <p className="text-gray-400 mb-6">
                 Automate your daily tasks with our powerful cron job scheduler. Set it up once and let Oven AI handle the rest.
               </p>
-              <a href="https://calendly.com/pranav-dhoolia/30min" target="_blank" rel="noopener noreferrer">
+              <a href="https://discord.gg/8rvT3Fhft6" target="_blank" rel="noopener noreferrer">
                 <MagneticButton className="px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-medium rounded-lg">
-                  Learn More
+                  Get Early Access
                 </MagneticButton>
               </a>
             </div>

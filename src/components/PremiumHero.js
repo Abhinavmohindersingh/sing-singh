@@ -1,16 +1,15 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { gsap } from 'gsap';
-import { Monitor, MousePointer, Keyboard, ArrowRight, Play, Star, ChevronDown } from 'lucide-react';
+import { Monitor, MousePointer, Keyboard, ArrowRight, Star, ChevronDown } from 'lucide-react';
 import InteractiveSphere from './InteractiveSphere';
 import AnimatedText from './AnimatedText';
 import MagneticButton from './MagneticButton';
-import VideoModal from './VideoModal';
+
 import HeurisLogo from '../assets/heurislabs_logo.jpeg';
 
 const PremiumHero = () => {
   const heroRef = useRef(null);
-  const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
@@ -130,17 +129,10 @@ const PremiumHero = () => {
           className="flex flex-col sm:flex-row items-center justify-center gap-4"
         >
           <MagneticButton className="gradient-button group px-8 py-4 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-medium rounded-xl hover:shadow-2xl hover:shadow-purple-500/20 transition-all duration-300 flex items-center space-x-2">
-            <a href="https://calendly.com/pranav-dhoolia/30min" target="_blank" rel="noopener noreferrer" className="flex items-center space-x-2">
+            <a href="https://discord.gg/8rvT3Fhft6" target="_blank" rel="noopener noreferrer" className="flex items-center space-x-2">
               <span>Get Early Access</span>
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </a>
-          </MagneticButton>
-          <MagneticButton
-            onClick={() => setIsVideoModalOpen(true)}
-            className="px-8 py-4 bg-white/5 backdrop-blur-sm border border-white/10 text-white font-medium rounded-xl hover:bg-white/10 transition-all duration-300 flex items-center space-x-2"
-          >
-            <Play className="w-5 h-5" />
-            <span>Watch Demo</span>
           </MagneticButton>
         </motion.div>
         <motion.div
@@ -174,12 +166,7 @@ const PremiumHero = () => {
         </motion.div>
       </motion.div>
 
-      {/* Video Modal */}
-      <VideoModal
-        isOpen={isVideoModalOpen}
-        onClose={() => setIsVideoModalOpen(false)}
-        videoId="K4iH0z7MAhs"
-      />
+
     </section>
   );
 };

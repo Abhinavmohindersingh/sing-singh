@@ -51,7 +51,7 @@ const InteractiveChatbox = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (inputValue.trim()) {
-      window.location.href = 'https://calendly.com/pranav-dhoolia/30min';
+      window.location.href = 'https://discord.gg/8rvT3Fhft6';
     }
   };
 

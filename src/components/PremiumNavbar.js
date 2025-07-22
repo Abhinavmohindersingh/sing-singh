@@ -89,8 +89,8 @@ const PremiumNavbar = () => {
             <div className="hidden md:flex items-center space-x-3">
               <MagneticButton className="relative px-6 py-2 bg-gradient-to-r from-purple-600 to-blue-600 text-white text-sm font-medium rounded-lg overflow-hidden group">
                 <span className="relative z-10">
-                  <a href="https://calendly.com/pranav-dhoolia/30min" target="_blank" rel="noopener noreferrer">
-                    Book A Demo
+                  <a href="https://discord.gg/8rvT3Fhft6" target="_blank" rel="noopener noreferrer">
+                    Get Early Access
                   </a>
                 </span>
                 <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
@@ -133,9 +133,9 @@ const PremiumNavbar = () => {
                     </motion.a>
                   ))}
                   <div className="pt-4 space-y-3 border-t border-white/10">
-                    <a href="https://calendly.com/pranav-dhoolia/30min" target="_blank" rel="noopener noreferrer" className="block">
+                    <a href="https://discord.gg/8rvT3Fhft6" target="_blank" rel="noopener noreferrer" className="block">
                       <button className="w-full px-4 py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-lg hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-300">
-                        Book A Demo
+                        Get Early Access
                       </button>
                     </a>
                   </div>

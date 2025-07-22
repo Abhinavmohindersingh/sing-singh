@@ -18,8 +18,8 @@ const PricingPage = () => {
         'Access to all Integrations',
         '10 Crone jobs per month',
       ],
-      cta: 'Get Started Free',
-      href: 'https://calendly.com/pranav-dhoolia/30min',
+      cta: 'Get Early Access',
+      href: 'https://discord.gg/8rvT3Fhft6',
     },
     {
       name: 'Pro',
@@ -33,7 +33,7 @@ const PricingPage = () => {
         '100 Crone jobs per month',
       ],
       cta: 'Get Early Access',
-      href: 'https://calendly.com/pranav-dhoolia/30min',
+      href: 'https://discord.gg/8rvT3Fhft6',
     },
     {
       name: 'Enterprise',
