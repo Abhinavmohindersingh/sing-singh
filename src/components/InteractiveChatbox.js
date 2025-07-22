@@ -173,7 +173,7 @@ const InteractiveChatbox = () => {
                   type="text"
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
-                  placeholder="What would you like to automate?"
+                  placeholder="Words to actions ..."
                   className="glass-input w-full px-6 py-4 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-white/30 transition-all duration-300 pr-16"
                   disabled={isTyping}
                 />

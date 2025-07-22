@@ -17,7 +17,7 @@ function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<PremiumLandingPage />} />
-            <Route path="/features" element={<FeaturesPage />} />
+            {/* <Route path="/features" element={<FeaturesPage />} /> */}
             <Route path="/pricing" element={<PricingPage />} />
             <Route path="/blog" element={<BlogPage />} />
             <Route path="/about" element={<AboutUsPage />} />

@@ -27,7 +27,7 @@ const PremiumNavbar = () => {
   }, []);
 
   const navLinks = [
-    { name: 'Features', href: '/features' },
+    // { name: 'Features', href: '/features' },
     { name: 'Pricing', href: '/pricing' },
     { name: 'Blog', href: '/blog' },
     { name: 'About Us', href: '/about' },

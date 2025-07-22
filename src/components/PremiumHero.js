@@ -119,7 +119,7 @@ const PremiumHero = () => {
           transition={{ duration: 0.5, delay: 0.7 }}
           className="text-lg md:text-xl text-gray-400 max-w-3xl mx-auto mb-12"
         >
-          Research papers. Apply to jobs. Code assignments.<br />
+          Complex workflows. Tedious tasks. Time-consuming processes.<br />
           Your AI agents handle it all.
         </motion.p>
         <motion.div

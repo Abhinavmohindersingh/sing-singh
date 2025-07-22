@@ -25,21 +25,21 @@ const PremiumFooter = () => {
             <div>
               <h3 className="text-sm font-semibold text-white mb-4">Product</h3>
               <ul className="space-y-3">
-                <li>
+                {/* <li>
                   <a href="/features" className="text-gray-400 hover:text-white text-sm transition">
                     Features
                   </a>
-                </li>
+                </li> */}
                 <li>
                   <a href="/pricing" className="text-gray-400 hover:text-white text-sm transition">
                     Pricing
                   </a>
                 </li>
-                <li>
+                {/* <li>
                   <a href="/features#integrations" className="text-gray-400 hover:text-white text-sm transition">
                     Integrations
                   </a>
-                </li>
+                </li> */}
               </ul>
             </div>
             <div>

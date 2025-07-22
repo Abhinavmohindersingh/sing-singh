@@ -32,10 +32,10 @@ const PremiumLandingPage = () => {
             className="text-center mb-16"
           >
             <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-              Your career.<br />On autopilot.
+              Boring tasks.<br />Gone forever.
             </h2>
             <p className="text-xl text-gray-400 max-w-3xl mx-auto mb-8">
-              Tailored applications. Perfect timing. Zero effort.
+              Control your computer like a human. Automate the mundane.
             </p>
           </motion.div>
           <motion.div

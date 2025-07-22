@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Minimize2, Maximize2, X, Wifi, Battery, ArrowLeft, ArrowRight, RotateCcw, Search, Briefcase, User, FileText, CheckCircle, Clock, Send } from 'lucide-react';
 
@@ -10,16 +10,32 @@ const JobApplicationDemo = () => {
     const [cursorPosition, setCursorPosition] = useState({ x: 50, y: 50 });
     const [hoveredElement, setHoveredElement] = useState(null);
     const [clickedElement, setClickedElement] = useState(null);
-    const [currentPage, setCurrentPage] = useState('linkedin');
-    const [appliedJobs, setAppliedJobs] = useState([]);
-    const [formData, setFormData] = useState({});
+      const [currentPage, setCurrentPage] = useState('linkedin');
+  const [appliedJobs, setAppliedJobs] = useState([]);
+  const [formData, setFormData] = useState({});
+  const chatContainerRef = useRef(null);
+  const jobsContainerRef = useRef(null);
 
-    useEffect(() => {
-        const timer = setInterval(() => {
-            setTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-        }, 1000);
-        return () => clearInterval(timer);
-    }, []);
+      useEffect(() => {
+    const timer = setInterval(() => {
+      setTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Auto-scroll chat to bottom when messages update
+  useEffect(() => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+    }
+  }, [chatMessages, isTyping]);
+
+  // Auto-scroll jobs list to bottom when updated
+  useEffect(() => {
+    if (jobsContainerRef.current) {
+      jobsContainerRef.current.scrollTop = jobsContainerRef.current.scrollHeight;
+    }
+  }, [appliedJobs]);
 
     const jobListings = [
         { id: 1, title: 'Senior Software Engineer', company: 'TechCorp', location: 'San Francisco, CA', type: 'Full-time', applied: false },
@@ -264,7 +280,11 @@ const JobApplicationDemo = () => {
 
                         {/* LinkedIn Jobs Content */}
                         <div className="flex-1 bg-white relative overflow-hidden min-h-0">
-                            <div className="h-full flex flex-col pt-2 md:pt-4 px-2 md:px-4 max-h-[300px] md:max-h-[400px] overflow-y-auto">
+                            <div 
+                  ref={jobsContainerRef}
+                  className="h-full flex flex-col pt-2 md:pt-4 px-2 md:px-4 max-h-[300px] md:max-h-[400px] overflow-y-auto scrollbar-hide"
+                  style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                >
 
                                 {/* Search Bar */}
                                 <div className="flex gap-1 md:gap-2 mb-2 md:mb-4">
@@ -415,7 +435,11 @@ const JobApplicationDemo = () => {
                         </div>
 
                         <div className="flex-1 p-2 md:p-3 overflow-hidden relative min-h-0">
-                            <div className="h-full overflow-y-auto space-y-1 md:space-y-2 max-h-[150px] md:max-h-[400px]">
+                            <div 
+                  ref={chatContainerRef}
+                  className="h-full overflow-y-auto space-y-1 md:space-y-2 max-h-[150px] md:max-h-[400px] scrollbar-hide"
+                  style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                >
                                 <AnimatePresence>
                                     {chatMessages.map((message) => (
                                         <motion.div

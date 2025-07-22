@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Minimize2, Maximize2, X, Wifi, Battery, Search, BookOpen, MessageCircle, ExternalLink, FileText, Globe, ChevronRight } from 'lucide-react';
 
@@ -12,6 +12,8 @@ const ResearchAssistantDemo = () => {
     const [clickedElement, setClickedElement] = useState(null);
     const [searchResults, setSearchResults] = useState([]);
     const [activeTab, setActiveTab] = useState('arxiv');
+    const chatContainerRef = useRef(null);
+    const researchContainerRef = useRef(null);
 
     useEffect(() => {
         const timer = setInterval(() => {
@@ -19,6 +21,20 @@ const ResearchAssistantDemo = () => {
         }, 1000);
         return () => clearInterval(timer);
     }, []);
+
+    // Auto-scroll chat to bottom when messages update
+    useEffect(() => {
+        if (chatContainerRef.current) {
+            chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+        }
+    }, [chatMessages, isTyping]);
+
+    // Auto-scroll research results to bottom when updated
+    useEffect(() => {
+        if (researchContainerRef.current) {
+            researchContainerRef.current.scrollTop = researchContainerRef.current.scrollHeight;
+        }
+    }, [searchResults, activeTab]);
 
     const researchSources = [
         { name: 'arXiv', icon: FileText, url: 'arxiv.org', papers: 3, active: false },
@@ -289,7 +305,11 @@ const ResearchAssistantDemo = () => {
 
                         {/* Research Results */}
                         <div className="flex-1 p-2 md:p-3 overflow-hidden min-h-0">
-                            <div className="h-full overflow-y-auto space-y-1 md:space-y-2 max-h-[200px] md:max-h-[350px]">
+                            <div 
+                                ref={researchContainerRef}
+                                className="h-full overflow-y-auto space-y-1 md:space-y-2 max-h-[200px] md:max-h-[350px] scrollbar-hide"
+                                style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                            >
                                 {activeTab === 'arxiv' && searchResults.length > 0 && (
                                     <motion.div
                                         initial={{ opacity: 0, y: 10 }}
@@ -392,7 +412,11 @@ const ResearchAssistantDemo = () => {
                         </div>
 
                         <div className="flex-1 p-2 md:p-3 overflow-hidden relative min-h-0">
-                            <div className="h-full overflow-y-auto space-y-1 md:space-y-2 max-h-[150px] md:max-h-[400px]">
+                            <div 
+                                ref={chatContainerRef}
+                                className="h-full overflow-y-auto space-y-1 md:space-y-2 max-h-[150px] md:max-h-[400px] scrollbar-hide"
+                                style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                            >
                                 <AnimatePresence>
                                     {chatMessages.map((message) => (
                                         <motion.div
