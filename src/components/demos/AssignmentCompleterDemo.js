@@ -241,7 +241,7 @@ COMPLETION TARGET: Optimized solution
 
     return (
         <motion.div
-            className="bg-black/50 backdrop-blur-2xl border border-white/10 rounded-2xl px-1 py-3 md:p-4 shadow-2xl w-full h-[600px] md:h-[600px] flex flex-col"
+            className="bg-black/50 backdrop-blur-2xl border border-white/10 rounded-none md:rounded-2xl py-3 md:p-4 shadow-2xl w-full h-[600px] md:h-[600px] flex flex-col"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3 }}
@@ -263,8 +263,8 @@ COMPLETION TARGET: Optimized solution
             </div>
 
             {/* Main Content */}
-            <div className="flex-grow bg-black/30 rounded-lg p-1 md:p-2 border border-white/10">
-                <div className="h-full flex flex-col md:flex-row gap-1 md:gap-2">
+            <div className="flex-grow bg-black/30 rounded-none md:rounded-lg p-0 md:p-2 border-0 md:border border-white/10">
+                <div className="h-full flex flex-col md:flex-row gap-0 md:gap-2">
 
                     {/* Chat Interface - Left */}
                     <div className="w-full md:w-1/3 h-1/3 md:h-full bg-[#1a1a1a] rounded-lg border border-white/5 flex flex-col">
@@ -282,7 +282,7 @@ COMPLETION TARGET: Optimized solution
                         </div>
 
                         <div className="flex-1 p-2 md:p-3 overflow-hidden relative min-h-0">
-                            <div 
+                            <div
                                 ref={chatContainerRef}
                                 className="h-full overflow-y-auto space-y-1 md:space-y-2 max-h-[180px] md:max-h-[400px] scrollbar-hide"
                                 style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
@@ -378,7 +378,7 @@ COMPLETION TARGET: Optimized solution
                         </div>
 
                         <div className="flex-1 p-2 md:p-3 overflow-hidden relative">
-                            <div 
+                            <div
                                 ref={codeContainerRef}
                                 className="h-full font-mono text-xs text-green-400 bg-black/50 rounded p-2 overflow-y-auto max-h-[180px] md:max-h-full scrollbar-hide"
                                 style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
@@ -456,7 +456,7 @@ COMPLETION TARGET: Optimized solution
                             </div>
                         </div>
 
-                        <div 
+                        <div
                             ref={documentContainerRef}
                             className="flex-1 p-2 md:p-3 overflow-y-auto max-h-[180px] md:max-h-[400px] scrollbar-hide"
                             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}

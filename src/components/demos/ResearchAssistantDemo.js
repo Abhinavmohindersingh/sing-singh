@@ -228,7 +228,7 @@ const ResearchAssistantDemo = () => {
 
     return (
         <motion.div
-            className="bg-black/50 backdrop-blur-2xl border border-white/10 rounded-2xl px-1 py-3 md:p-4 shadow-2xl w-full h-[600px] md:h-[600px] flex flex-col"
+            className="bg-black/50 backdrop-blur-2xl border border-white/10 rounded-none md:rounded-2xl py-3 md:p-4 shadow-2xl w-full h-[600px] md:h-[600px] flex flex-col"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3 }}
@@ -250,8 +250,8 @@ const ResearchAssistantDemo = () => {
             </div>
 
             {/* Main Content */}
-            <div className="flex-grow bg-black/30 rounded-lg p-1 md:p-2 border border-white/10">
-                <div className="h-full flex flex-col md:flex-row gap-1 md:gap-2">
+            <div className="flex-grow bg-black/30 rounded-none md:rounded-lg p-0 md:p-2 border-0 md:border border-white/10">
+                <div className="h-full flex flex-col md:flex-row gap-0 md:gap-2">
 
                     {/* Research Interface */}
                     <div className="order-1 md:order-2 h-3/5 md:h-full w-full md:w-1/2 bg-[#0f1419] rounded-lg border border-white/5 flex flex-col relative">
@@ -305,7 +305,7 @@ const ResearchAssistantDemo = () => {
 
                         {/* Research Results */}
                         <div className="flex-1 p-2 md:p-3 overflow-hidden min-h-0">
-                            <div 
+                            <div
                                 ref={researchContainerRef}
                                 className="h-full overflow-y-auto space-y-1 md:space-y-2 max-h-[200px] md:max-h-[350px] scrollbar-hide"
                                 style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
@@ -412,7 +412,7 @@ const ResearchAssistantDemo = () => {
                         </div>
 
                         <div className="flex-1 p-2 md:p-3 overflow-hidden relative min-h-0">
-                            <div 
+                            <div
                                 ref={chatContainerRef}
                                 className="h-full overflow-y-auto space-y-1 md:space-y-2 max-h-[150px] md:max-h-[400px] scrollbar-hide"
                                 style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}

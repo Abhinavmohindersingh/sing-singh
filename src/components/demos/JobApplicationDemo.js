@@ -10,32 +10,32 @@ const JobApplicationDemo = () => {
     const [cursorPosition, setCursorPosition] = useState({ x: 50, y: 50 });
     const [hoveredElement, setHoveredElement] = useState(null);
     const [clickedElement, setClickedElement] = useState(null);
-      const [currentPage, setCurrentPage] = useState('linkedin');
-  const [appliedJobs, setAppliedJobs] = useState([]);
-  const [formData, setFormData] = useState({});
-  const chatContainerRef = useRef(null);
-  const jobsContainerRef = useRef(null);
+    const [currentPage, setCurrentPage] = useState('linkedin');
+    const [appliedJobs, setAppliedJobs] = useState([]);
+    const [formData, setFormData] = useState({});
+    const chatContainerRef = useRef(null);
+    const jobsContainerRef = useRef(null);
 
-      useEffect(() => {
-    const timer = setInterval(() => {
-      setTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+        }, 1000);
+        return () => clearInterval(timer);
+    }, []);
 
-  // Auto-scroll chat to bottom when messages update
-  useEffect(() => {
-    if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
-    }
-  }, [chatMessages, isTyping]);
+    // Auto-scroll chat to bottom when messages update
+    useEffect(() => {
+        if (chatContainerRef.current) {
+            chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+        }
+    }, [chatMessages, isTyping]);
 
-  // Auto-scroll jobs list to bottom when updated
-  useEffect(() => {
-    if (jobsContainerRef.current) {
-      jobsContainerRef.current.scrollTop = jobsContainerRef.current.scrollHeight;
-    }
-  }, [appliedJobs]);
+    // Auto-scroll jobs list to bottom when updated
+    useEffect(() => {
+        if (jobsContainerRef.current) {
+            jobsContainerRef.current.scrollTop = jobsContainerRef.current.scrollHeight;
+        }
+    }, [appliedJobs]);
 
     const jobListings = [
         { id: 1, title: 'Senior Software Engineer', company: 'TechCorp', location: 'San Francisco, CA', type: 'Full-time', applied: false },
@@ -224,7 +224,7 @@ const JobApplicationDemo = () => {
 
     return (
         <motion.div
-            className="bg-black/50 backdrop-blur-2xl border border-white/10 rounded-2xl px-1 py-3 md:p-4 shadow-2xl w-full h-[600px] md:h-[600px] flex flex-col"
+            className="bg-black/50 backdrop-blur-2xl border border-white/10 rounded-none md:rounded-2xl py-3 md:p-4 shadow-2xl w-full h-[600px] md:h-[600px] flex flex-col"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3 }}
@@ -246,8 +246,8 @@ const JobApplicationDemo = () => {
             </div>
 
             {/* Main Content */}
-            <div className="flex-grow bg-black/30 rounded-lg p-1 md:p-2 border border-white/10">
-                <div className="h-full flex flex-col md:flex-row gap-1 md:gap-2">
+            <div className="flex-grow bg-black/30 rounded-none md:rounded-lg p-0 md:p-2 border-0 md:border border-white/10">
+                <div className="h-full flex flex-col md:flex-row gap-0 md:gap-2">
 
                     {/* Job Platform Interface */}
                     <div className="order-1 md:order-2 h-3/5 md:h-full w-full md:w-1/2 bg-[#0077b5] rounded-lg border border-white/5 flex flex-col relative">
@@ -280,11 +280,11 @@ const JobApplicationDemo = () => {
 
                         {/* LinkedIn Jobs Content */}
                         <div className="flex-1 bg-white relative overflow-hidden min-h-0">
-                            <div 
-                  ref={jobsContainerRef}
-                  className="h-full flex flex-col pt-2 md:pt-4 px-2 md:px-4 max-h-[300px] md:max-h-[400px] overflow-y-auto scrollbar-hide"
-                  style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-                >
+                            <div
+                                ref={jobsContainerRef}
+                                className="h-full flex flex-col pt-2 md:pt-4 px-2 md:px-4 max-h-[300px] md:max-h-[400px] overflow-y-auto scrollbar-hide"
+                                style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                            >
 
                                 {/* Search Bar */}
                                 <div className="flex gap-1 md:gap-2 mb-2 md:mb-4">
@@ -323,10 +323,10 @@ const JobApplicationDemo = () => {
                                         {jobListings.map((job) => (
                                             <motion.div
                                                 key={job.id}
-                                                                         className={`p-1.5 md:p-4 border rounded-lg cursor-pointer transition-all ${hoveredElement === `job${job.id}` || clickedElement === `job${job.id}`
-                           ? 'border-[#0077b5] bg-blue-50 shadow-lg'
-                           : 'border-gray-200 bg-white hover:bg-gray-50'
-                           } ${appliedJobs.includes(job.id) ? 'bg-green-50 border-green-400' : ''}`}
+                                                className={`p-1.5 md:p-4 border rounded-lg cursor-pointer transition-all ${hoveredElement === `job${job.id}` || clickedElement === `job${job.id}`
+                                                    ? 'border-[#0077b5] bg-blue-50 shadow-lg'
+                                                    : 'border-gray-200 bg-white hover:bg-gray-50'
+                                                    } ${appliedJobs.includes(job.id) ? 'bg-green-50 border-green-400' : ''}`}
                                                 animate={{
                                                     scale: clickedElement === `job${job.id}` ? 0.98 : 1,
                                                 }}
@@ -435,11 +435,11 @@ const JobApplicationDemo = () => {
                         </div>
 
                         <div className="flex-1 p-2 md:p-3 overflow-hidden relative min-h-0">
-                            <div 
-                  ref={chatContainerRef}
-                  className="h-full overflow-y-auto space-y-1 md:space-y-2 max-h-[150px] md:max-h-[400px] scrollbar-hide"
-                  style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-                >
+                            <div
+                                ref={chatContainerRef}
+                                className="h-full overflow-y-auto space-y-1 md:space-y-2 max-h-[150px] md:max-h-[400px] scrollbar-hide"
+                                style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                            >
                                 <AnimatePresence>
                                     {chatMessages.map((message) => (
                                         <motion.div
@@ -450,10 +450,10 @@ const JobApplicationDemo = () => {
                                             transition={{ duration: 0.2, type: "spring" }}
                                             className={`flex ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}
                                         >
-                                                                     <div className={`max-w-[85%] p-1 md:p-3 rounded-2xl text-xs md:text-sm ${message.type === 'user'
-                           ? 'bg-blue-600 text-white'
-                           : 'bg-white/10 text-gray-200'
-                           }`}>
+                                            <div className={`max-w-[85%] p-1 md:p-3 rounded-2xl text-xs md:text-sm ${message.type === 'user'
+                                                ? 'bg-blue-600 text-white'
+                                                : 'bg-white/10 text-gray-200'
+                                                }`}>
                                                 {message.type === 'ai' && (
                                                     <div className="flex items-center gap-1 md:gap-2 mb-0.5 md:mb-1">
                                                         <div className="w-4 h-4 md:w-6 md:h-6 bg-gradient-to-br from-blue-500 to-green-500 rounded-full flex items-center justify-center">
