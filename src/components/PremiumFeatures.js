@@ -71,10 +71,10 @@ const PremiumFeatures = () => {
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center mb-16">
           <motion.h2 className="feature-header text-4xl md:text-5xl font-bold text-white mb-4">
-            Built for the Future of Work
+            Beyond Human Limits
           </motion.h2>
           <motion.p className="feature-header text-xl text-gray-400 max-w-3xl mx-auto">
-            Revolutionary technology that transforms how businesses operate
+            AI agents that don't just assist—they execute. While you focus on what matters.
           </motion.p>
         </div>
 

@@ -1,24 +1,24 @@
 import React from 'react';
 import PageLayout from '../components/PageLayout';
 import { motion } from 'framer-motion';
-import { Users, Server, Wrench } from 'lucide-react';
+import { Heart, Lightbulb, Globe } from 'lucide-react';
 
 const AboutUsPage = () => {
   const features = [
     {
-      icon: Users,
-      title: 'Self-Improving Agents',
-      description: 'Our agents continuously learn and adapt from their interactions, becoming more efficient and effective over time without any manual intervention.',
+      icon: Heart,
+      title: 'Built for humans.',
+      description: 'Technology should work for you, not the other way around. We create AI that understands, adapts, and gets better every day.',
     },
     {
-      icon: Server,
-      title: 'Flexible Deployment',
-      description: 'Deploy on your own infrastructure or use our managed cloud on AWS, Azure, or Digital Ocean. You choose what works best for your security and operational needs.',
+      icon: Lightbulb,
+      title: 'Simply intelligent.',
+      description: 'Complexity hidden behind simplicity. Our agents handle the intricate details so you can focus on what truly matters.',
     },
     {
-      icon: Wrench,
-      title: 'Custom-Built Solutions',
-      description: 'We partner with you to build bespoke AI agents tailored to your unique business challenges, ensuring a perfect fit for your workflows.',
+      icon: Globe,
+      title: 'Everywhere you are.',
+      description: 'Your infrastructure. Your cloud. Your way. We believe choice and control should always be yours.',
     },
   ];
 
@@ -32,10 +32,10 @@ const AboutUsPage = () => {
           className="text-center mb-20"
         >
           <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600">
-            Pioneering the Future of Work
+            Think different about work.
           </h1>
           <p className="text-lg md:text-xl text-gray-400 max-w-3xl mx-auto">
-            At Oven AI, we build intelligent agents to automate your business, so you can focus on what matters most.
+            We believe in a world where intelligent automation amplifies human potential. Where tedious tasks disappear. Where you focus on what you love.
           </p>
         </motion.div>
 
@@ -65,9 +65,9 @@ const AboutUsPage = () => {
           transition={{ duration: 0.5, delay: 0.6 }}
           className="bg-black/40 backdrop-blur-xl border border-white/10 rounded-2xl p-12 shadow-2xl text-center"
         >
-          <h2 className="text-4xl font-bold text-white mb-4">Our Mission</h2>
+          <h2 className="text-4xl font-bold text-white mb-4">We're just getting started.</h2>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-            To empower businesses of all sizes with self-evolving AI that automates workflows, unlocks new efficiencies, and drives unprecedented growth. We believe in a future where human ingenuity is amplified by intelligent automation.
+            The future of work isn't about replacing humans. It's about freeing them. Giving everyone the power to do their best work. And making the impossible, possible.
           </p>
         </motion.div>
       </div>

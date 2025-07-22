@@ -61,11 +61,11 @@ const PremiumCTA = () => {
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </a>
           </MagneticButton>
-          <a href="https://discord.gg/8rvT3Fhft6" target="_blank" rel="noopener noreferrer">
+          {/* <a href="https://discord.gg/8rvT3Fhft6" target="_blank" rel="noopener noreferrer">
             <MagneticButton className="px-8 py-4 bg-white/5 backdrop-blur-sm border border-white/10 text-white font-medium rounded-xl hover:bg-white/10 transition-all duration-300">
               Get Early Access
             </MagneticButton>
-          </a>
+          </a> */}
         </motion.div>
       </motion.div>
     </section>

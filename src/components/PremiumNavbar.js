@@ -31,6 +31,7 @@ const PremiumNavbar = () => {
     { name: 'Pricing', href: '/pricing' },
     { name: 'Blog', href: '/blog' },
     { name: 'About Us', href: '/about' },
+    { name: 'Careers', href: '/careers' },
   ];
 
   return (
@@ -40,16 +41,14 @@ const PremiumNavbar = () => {
 
       <motion.header
         ref={headerRef}
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-700 ease-out ${
-          isScrolled ? 'pt-4' : 'pt-0'
-        }`}
+        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-700 ease-out ${isScrolled ? 'pt-4' : 'pt-0'
+          }`}
       >
         <motion.nav
-          className={`transition-all duration-700 ease-out ${
-            isScrolled
+          className={`transition-all duration-700 ease-out ${isScrolled
               ? 'max-w-4xl mx-auto px-6 py-3 bg-black/80 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl shadow-purple-500/10'
               : 'max-w-7xl mx-auto px-6 py-4 bg-black/90 backdrop-blur-lg border border-transparent rounded-2xl'
-          }`}
+            }`}
           animate={{
             scale: isScrolled ? 0.95 : 1,
           }}
@@ -113,9 +112,8 @@ const PremiumNavbar = () => {
               animate={{ opacity: 1, height: 'auto', y: 0 }}
               exit={{ opacity: 0, height: 0, y: -20 }}
               transition={{ duration: 0.3, ease: 'easeOut' }}
-              className={`md:hidden mt-4 ${
-                isScrolled ? 'max-w-4xl mx-auto px-6' : 'max-w-7xl mx-auto px-6'
-              }`}
+              className={`md:hidden mt-4 ${isScrolled ? 'max-w-4xl mx-auto px-6' : 'max-w-7xl mx-auto px-6'
+                }`}
             >
               <div className="bg-black/90 backdrop-blur-xl border border-white/10 rounded-2xl p-6 shadow-2xl">
                 <div className="space-y-4">
