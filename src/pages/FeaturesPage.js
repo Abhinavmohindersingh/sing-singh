@@ -6,9 +6,9 @@ import PremiumFooter from '../components/PremiumFooter';
 // import LenisProvider from '../components/LenisProvider';
 import MagneticButton from '../components/MagneticButton';
 import CronJobScheduler from '../components/CronJobScheduler';
-import ComputerUseDemo from '../components/demos/ComputerUseDemo';
-import SalesOutreachDemo from '../components/demos/SalesOutreachDemo';
-import InternalToolDemo from '../components/demos/InternalToolDemo';
+import ResearchAssistantDemo from '../components/demos/ResearchAssistantDemo';
+import JobApplicationDemo from '../components/demos/JobApplicationDemo';
+import AssignmentCompleterDemo from '../components/demos/AssignmentCompleterDemo';
 import PageLayout from '../components/PageLayout';
 
 import supabase from '../../src/assets/supabase.jpeg';
@@ -51,21 +51,21 @@ const FeaturesPage = () => {
   const agents = {
     'computer-use': {
       icon: Annoyed,
-      title: 'Computer-Use Agent',
-      description: 'A powerful agent that can see, understand, and interact with any application on your desktop, just like a human.',
-      demo: <ComputerUseDemo />,
+      title: 'Job Application Agent',
+      description: 'Automatically find and apply to relevant job positions, filling out applications with your profile data and customized cover letters.',
+      demo: <JobApplicationDemo />,
     },
     'sales-outreach': {
       icon: Users,
-      title: 'Sales Outreach Agent',
-      description: 'An intelligent sales assistant that finds prospects, crafts personalized messages, and manages your entire outreach pipeline.',
-      demo: <SalesOutreachDemo />,
+      title: 'Research Assistant Agent',
+      description: 'Search across multiple research databases and academic sources to gather comprehensive information on any topic.',
+      demo: <ResearchAssistantDemo />,
     },
     'internal-tool': {
       icon: Settings,
-      title: 'Internal Tool Agent',
-      description: 'Automate your internal workflows with intelligent process orchestration, connecting all your tools seamlessly.',
-      demo: <InternalToolDemo />,
+      title: 'Assignment Completer Agent',
+      description: 'Analyze assignment documents and automatically generate complete code solutions with documentation and test cases.',
+      demo: <AssignmentCompleterDemo />,
     },
   };
 

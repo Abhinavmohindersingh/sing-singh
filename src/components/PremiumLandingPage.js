@@ -5,9 +5,9 @@ import PremiumNavbar from './PremiumNavbar';
 import PremiumHero from './PremiumHero';
 import InteractiveChatbox from './InteractiveChatbox';
 import PremiumFeatures from './PremiumFeatures';
-import ComputerUseDemo from './demos/ComputerUseDemo';
-import SalesOutreachDemo from './demos/SalesOutreachDemo';
-import InternalToolDemo from './demos/InternalToolDemo';
+import ResearchAssistantDemo from './demos/ResearchAssistantDemo';
+import JobApplicationDemo from './demos/JobApplicationDemo';
+import AssignmentCompleterDemo from './demos/AssignmentCompleterDemo';
 import PremiumCTA from './PremiumCTA';
 import PremiumFooter from './PremiumFooter';
 import { motion } from 'framer-motion';
@@ -20,7 +20,7 @@ const PremiumLandingPage = () => {
       <PremiumNavbar />
       <PremiumHero />
 
-      {/* Computer Use Demo Section */}
+      {/* Job Application Demo Section */}
       <section className="py-24 relative">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-900/10 to-purple-900/10"></div>
         <div className="relative z-10 max-w-7xl mx-auto px-6">
@@ -32,11 +32,10 @@ const PremiumLandingPage = () => {
             className="text-center mb-16"
           >
             <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-              Computer Use AI in Action
+              Your career.<br />On autopilot.
             </h2>
             <p className="text-xl text-gray-400 max-w-3xl mx-auto mb-8">
-              Watch our AI agent navigate web interfaces, perform searches, and interact with applications just like a human would.
-              From research tasks to data collection, see how computer vision and intelligent automation work together seamlessly.
+              Tailored applications. Perfect timing. Zero effort.
             </p>
           </motion.div>
           <motion.div
@@ -45,12 +44,12 @@ const PremiumLandingPage = () => {
             transition={{ duration: 0.6, delay: 0.2 }}
             viewport={{ once: true }}
           >
-            <ComputerUseDemo />
+            <JobApplicationDemo />
           </motion.div>
         </div>
       </section>
 
-      {/* Sales Outreach Demo Section */}
+      {/* Research Assistant Demo Section */}
       <section className="py-24 relative">
         <div className="absolute inset-0 bg-gradient-to-br from-green-900/10 to-blue-900/10"></div>
         <div className="relative z-10 max-w-7xl mx-auto px-6">
@@ -62,12 +61,10 @@ const PremiumLandingPage = () => {
             className="text-center mb-16"
           >
             <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-              Automated Sales Outreach
+              Every source.<br />Every insight.
             </h2>
             <p className="text-xl text-gray-400 max-w-3xl mx-auto mb-8">
-              Transform your sales process with AI-powered prospect identification and personalized outreach.
-              Watch as our agents find qualified leads, craft tailored messages, and manage connection requests
-              across LinkedIn and other platforms automatically.
+              From arXiv to Reddit. Comprehensive research in seconds.
             </p>
           </motion.div>
           <motion.div
@@ -76,12 +73,12 @@ const PremiumLandingPage = () => {
             transition={{ duration: 0.6, delay: 0.2 }}
             viewport={{ once: true }}
           >
-            <SalesOutreachDemo />
+            <ResearchAssistantDemo />
           </motion.div>
         </div>
       </section>
 
-      {/* Internal Tool Demo Section */}
+      {/* Assignment Completer Demo Section */}
       <section className="py-24 relative">
         <div className="absolute inset-0 bg-gradient-to-br from-purple-900/10 to-pink-900/10"></div>
         <div className="relative z-10 max-w-7xl mx-auto px-6">
@@ -93,12 +90,10 @@ const PremiumLandingPage = () => {
             className="text-center mb-16"
           >
             <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-              Smart Workflow Automation
+              Think it.<br />Code it. Done.
             </h2>
             <p className="text-xl text-gray-400 max-w-3xl mx-auto mb-8">
-              Streamline your internal processes with intelligent workflow automation.
-              See how our AI agents handle complex multi-step processes, from email triage and classification
-              to automatic routing and response generation, reducing manual work by up to 90%.
+              Requirements become solutions. Instantly.
             </p>
           </motion.div>
           <motion.div
@@ -107,7 +102,7 @@ const PremiumLandingPage = () => {
             transition={{ duration: 0.6, delay: 0.2 }}
             viewport={{ once: true }}
           >
-            <InternalToolDemo />
+            <AssignmentCompleterDemo />
           </motion.div>
         </div>
       </section>

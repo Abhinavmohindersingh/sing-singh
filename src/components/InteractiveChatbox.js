@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Globe, Brain, Monitor, Zap, Send, Command } from 'lucide-react';
+import { Search, Briefcase, Code, FileText, Send, Command } from 'lucide-react';
 
 const InteractiveChatbox = () => {
   const [inputValue, setInputValue] = useState('');
@@ -19,31 +19,31 @@ const InteractiveChatbox = () => {
 
   const examples = [
     {
-      icon: Globe,
-      text: 'Use @playwright tool to automate web testing across all browsers',
-      color: 'from-purple-500 to-pink-500',
-      tool: '@playwright',
+      icon: Search,
+      text: 'Research latest transformer architectures across arXiv and forums',
+      color: 'from-blue-500 to-cyan-500',
+      tool: 'Research',
       shimmer: true,
     },
     {
-      icon: Brain,
-      text: 'Use @sequential-thinking to solve complex multi-step problems',
-      color: 'from-blue-500 to-cyan-500',
-      tool: '@sequential-thinking',
+      icon: Briefcase,
+      text: 'Find and apply to React developer jobs with custom cover letters',
+      color: 'from-purple-500 to-pink-500',
+      tool: 'Apply',
       pulse: true,
     },
     {
-      icon: Monitor,
-      text: 'Use @computer-use tool to control any desktop application',
+      icon: Code,
+      text: 'Complete my binary search assignment with tests and documentation',
       color: 'from-green-500 to-emerald-500',
-      tool: '@computer-use',
+      tool: 'Code',
       glow: true,
     },
     {
-      icon: Zap,
-      text: 'Use @api-integration to connect and sync data between services',
+      icon: FileText,
+      text: 'Analyze this document and create a comprehensive summary',
       color: 'from-orange-500 to-red-500',
-      tool: '@api-integration',
+      tool: 'Analyze',
       spark: true,
     },
   ];
@@ -124,7 +124,7 @@ const InteractiveChatbox = () => {
             viewport={{ once: true }}
             className="text-4xl md:text-5xl font-bold text-white mb-4"
           >
-            Try It Now
+            Just ask.
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -133,7 +133,7 @@ const InteractiveChatbox = () => {
             viewport={{ once: true }}
             className="text-xl text-gray-400"
           >
-            Describe any task and see the magic happen
+            Your AI workforce is ready.
           </motion.p>
         </div>
 
@@ -199,9 +199,8 @@ const InteractiveChatbox = () => {
                     <motion.button
                       key={index}
                       onClick={() => handleExampleClick(example)}
-                      className={`tool-example group relative p-4 bg-white/5 border border-white/10 rounded-lg text-left hover:border-white/20 transition-all duration-300 overflow-hidden ${
-                        selectedExample === example ? 'border-white/30 bg-white/10' : ''
-                      }`}
+                      className={`tool-example group relative p-4 bg-white/5 border border-white/10 rounded-lg text-left hover:border-white/20 transition-all duration-300 overflow-hidden ${selectedExample === example ? 'border-white/30 bg-white/10' : ''
+                        }`}
                       initial={{ opacity: 0, x: -20, rotateX: -15 }}
                       whileInView={{ opacity: 1, x: 0, rotateX: 0 }}
                       transition={{

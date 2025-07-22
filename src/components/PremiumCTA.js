@@ -44,10 +44,10 @@ const PremiumCTA = () => {
       <div className="absolute inset-0 bg-gradient-to-br from-purple-900/20 to-blue-900/20"></div>
       <motion.div className="relative z-10 max-w-4xl mx-auto px-6 text-center" style={{ y }}>
         <motion.h2 className="cta-content text-4xl md:text-5xl font-bold text-white mb-6">
-          Ready to Transform Your Business?
+          Ready?
         </motion.h2>
         <motion.p className="cta-content text-xl text-gray-400 mb-12">
-          Join thousands of teams already using Oven AI to scale their operations
+          Your AI agents are waiting.
         </motion.p>
         <motion.div className="cta-content flex flex-col sm:flex-row items-center justify-center gap-4">
           <MagneticButton className="group px-8 py-4 bg-white text-gray-900 font-medium rounded-xl hover:shadow-2xl hover:shadow-white/20 transition-all duration-300 flex items-center space-x-2">
